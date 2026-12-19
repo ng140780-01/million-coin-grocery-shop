@@ -1,0 +1,1723 @@
+Million Coin Grocery Shop — code review bundle
+Essential application source and configuration files.
+Excluded: dependencies, build output, image assets, and code.txt design export.
+
+===== FILE: package.json =====
+{
+  "name": "million-coin-grocery",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "~5.6.3",
+    "vite": "^6.0.1"
+  }
+}
+
+===== FILE: index.html =====
+<!doctype html>
+<html lang="en-NZ">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#00652C" />
+    <meta name="description" content="Million Coin Asian Grocery Shop in Invercargill." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@600;700&family=Material+Symbols+Outlined:wght,FILL@300..700,0..1&display=swap" rel="stylesheet" />
+    <title>Million Coin — Asian Grocery Shop, Invercargill</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
+===== FILE: tsconfig.json =====
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
+  },
+  "include": ["src"]
+}
+
+===== FILE: vite.config.ts =====
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({
+  plugins: [react()],
+});
+
+===== FILE: src/main.tsx =====
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import { StoreProvider } from './context/StoreContext';
+import App from './App';
+import './styles.css';
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <BrowserRouter>
+      <StoreProvider>
+        <App />
+      </StoreProvider>
+    </BrowserRouter>
+  </React.StrictMode>,
+);
+
+===== FILE: src/App.tsx =====
+import { useState } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import AdminLayout from './components/AdminLayout';
+import CustomerLayout from './components/CustomerLayout';
+import { AdminCategories, AdminDashboard, AdminLogin, AdminProducts, AdminPromotions, AdminSettings, ProductEditor } from './pages/AdminPages';
+import { AboutPage, HomePage, NewArrivalsPage, ProductDetailsPage, ProductsPage, SpecialOffersPage } from './pages/CustomerPages';
+
+export default function App() {
+  const [signedIn, setSignedIn] = useState(() => sessionStorage.getItem('million-coin-admin') === 'signed-in');
+  function signOut() {
+    sessionStorage.removeItem('million-coin-admin');
+    setSignedIn(false);
+  }
+  return (
+    <Routes>
+      <Route element={<CustomerLayout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/products" element={<ProductsPage />} />
+        <Route path="/products/:productId" element={<ProductDetailsPage />} />
+        <Route path="/new-arrivals" element={<NewArrivalsPage />} />
+        <Route path="/special-offers" element={<SpecialOffersPage />} />
+        <Route path="/about" element={<AboutPage />} />
+      </Route>
+      <Route path="/admin/login" element={signedIn ? <Navigate to="/admin" replace /> : <AdminLogin onLogin={() => setSignedIn(true)} />} />
+      <Route path="/admin" element={signedIn ? <AdminLayout onSignOut={signOut} /> : <Navigate to="/admin/login" replace />}>
+        <Route index element={<AdminDashboard />} />
+        <Route path="products" element={<AdminProducts />} />
+        <Route path="products/new" element={<ProductEditor />} />
+        <Route path="products/:productId/edit" element={<ProductEditor />} />
+        <Route path="categories" element={<AdminCategories />} />
+        <Route path="promotions" element={<AdminPromotions />} />
+        <Route path="settings" element={<AdminSettings />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+===== FILE: src/types.ts =====
+export interface Category {
+  id: string;
+  name: string;
+  description: string;
+}
+
+export interface Product {
+  id: string;
+  name: string;
+  brand: string;
+  categoryId: string;
+  price: number;
+  description: string;
+  inStock: boolean;
+  isNew: boolean;
+  imageUrl: string;
+  arrivalDate: string;
+}
+
+export interface Promotion {
+  id: string;
+  productId: string;
+  salePrice: number;
+  badge: string;
+  startDate: string;
+  endDate: string;
+}
+
+export interface StoreSettings {
+  name: string;
+  address: string;
+  phone: string;
+  email: string;
+  hours: { label: string; value: string }[];
+  announcement: string;
+}
+
+export interface StoreData {
+  products: Product[];
+  categories: Category[];
+  promotions: Promotion[];
+  store: StoreSettings;
+}
+
+===== FILE: src/data.ts =====
+import type { Category, Product, Promotion, StoreData } from './types';
+
+export const initialCategories: Category[] = [
+  { id: 'noodles', name: 'Instant noodles', description: 'Noodles, ramen and quick meals' },
+  { id: 'rice', name: 'Rice and grains', description: 'Rice and grains for everyday cooking' },
+  { id: 'sauces', name: 'Sauces and seasonings', description: 'Sauces, pastes and seasonings' },
+  { id: 'frozen', name: 'Frozen food', description: 'Frozen dumplings and favourites' },
+  { id: 'snacks', name: 'Snacks and sweets', description: 'Sweet and savoury treats' },
+  { id: 'drinks', name: 'Drinks', description: 'Drinks and refreshments' },
+  { id: 'vegetables', name: 'Fresh vegetables', description: 'Fresh greens and produce' },
+  { id: 'ingredients', name: 'Asian cooking ingredients', description: 'Ingredients for home cooking' },
+  { id: 'household', name: 'Household products', description: 'Everyday household essentials' },
+];
+
+const photos = {
+  noodles: '/images/fallback-noodles.svg',
+  rice: '/images/golden-phoenix-thai-jasmine-rice-5kg.png',
+  sauce: '/images/fallback-sauce.svg',
+  dumplings: '/images/fallback-frozen.svg',
+  pocky: '/images/fallback-snacks.svg',
+  bokChoy: '/images/fresh-shanghai-bok-choy-500g.png',
+  ramune: '/images/fallback-drinks.svg',
+  chilliOil: '/images/current-product-preview.png',
+};
+
+const sampleProducts: Product[] = [
+  { id: 'shin-ramyun', name: 'Shin Ramyun Spicy Noodle 5-Pack', brand: 'Nongshim', categoryId: 'noodles', price: 9.2, description: 'Classic Korean instant noodles with a bold, warming chilli broth.', inStock: true, isNew: false, imageUrl: photos.noodles, arrivalDate: '' },
+  { id: 'thai-jasmine-rice', name: 'Thai Jasmine Rice 5kg', brand: 'Golden Phoenix', categoryId: 'rice', price: 22.9, description: 'Fragrant long-grain jasmine rice for everyday meals, stir-fries and curries.', inStock: true, isNew: false, imageUrl: photos.rice, arrivalDate: '' },
+  { id: 'soy-sauce', name: 'Naturally Brewed Soy Sauce 1L', brand: 'Kikkoman', categoryId: 'sauces', price: 9.5, description: 'A naturally brewed soy sauce for marinades, dipping and everyday seasoning.', inStock: true, isNew: false, imageUrl: photos.sauce, arrivalDate: '' },
+  { id: 'pork-dumplings', name: 'Pork & Chive Dumplings 600g', brand: 'Bibigo', categoryId: 'frozen', price: 11.9, description: 'Juicy pork and chive dumplings, ready to pan-fry, steam or boil.', inStock: true, isNew: false, imageUrl: photos.dumplings, arrivalDate: '' },
+  { id: 'pocky-matcha', name: 'Pocky Matcha Green Tea 39g', brand: 'Glico', categoryId: 'snacks', price: 3.2, description: 'Crisp biscuit sticks coated in a smooth green tea cream.', inStock: true, isNew: true, imageUrl: photos.pocky, arrivalDate: '2026-12-17' },
+  { id: 'bok-choy', name: 'Fresh Shanghai Bok Choy 500g', brand: 'Local Grower', categoryId: 'vegetables', price: 3.8, description: 'Fresh, crisp Shanghai bok choy, perfect for quick stir-fries and soups.', inStock: true, isNew: true, imageUrl: photos.bokChoy, arrivalDate: '2026-12-19' },
+  { id: 'ramune', name: 'Japanese Ramune Soda 200ml', brand: 'Sangaria', categoryId: 'drinks', price: 3.5, description: 'A refreshing Japanese lemon-lime soda in a classic Ramune-style bottle.', inStock: false, isNew: true, imageUrl: photos.ramune, arrivalDate: '2026-12-16' },
+  { id: 'crispy-chilli', name: 'Crispy Chilli in Oil 210g', brand: 'Lao Gan Ma', categoryId: 'sauces', price: 5.2, description: 'Crispy chilli and fermented soybeans to add savoury heat to noodles, dumplings and rice.', inStock: true, isNew: true, imageUrl: photos.chilliOil, arrivalDate: '2026-12-18' },
+];
+
+const samplePromotions: Promotion[] = [
+  { id: 'offer-rice', productId: 'thai-jasmine-rice', salePrice: 18.9, badge: 'Save $4.00', startDate: '2026-12-15', endDate: '2026-12-21' },
+  { id: 'offer-noodles', productId: 'shin-ramyun', salePrice: 7.5, badge: 'Save $1.70', startDate: '2026-12-15', endDate: '2026-12-21' },
+  { id: 'offer-dumplings', productId: 'pork-dumplings', salePrice: 9.9, badge: 'Save $2.00', startDate: '2026-12-15', endDate: '2026-12-21' },
+  { id: 'offer-soy', productId: 'soy-sauce', salePrice: 7.9, badge: 'Save $1.60', startDate: '2026-12-15', endDate: '2026-12-21' },
+];
+
+export const initialData: StoreData = {
+  products: sampleProducts,
+  categories: initialCategories,
+  promotions: samplePromotions,
+  store: {
+    name: 'Million Coin Asian Grocery Shop',
+    address: '82 Tay Street, Invercargill 9810, New Zealand',
+    phone: '03 218 3288',
+    email: '',
+    hours: [
+      { label: 'Monday – Friday', value: '9:00 AM – 6:30 PM' },
+      { label: 'Saturday', value: '9:00 AM – 6:30 PM' },
+      { label: 'Sunday', value: '9:00 AM – 6:00 PM' },
+    ],
+    announcement: 'Fresh Shanghai bok choy, gai lan, and Taiwanese dumplings just arrived in store this morning!',
+  },
+};
+
+export const currency = new Intl.NumberFormat('en-NZ', {
+  style: 'currency',
+  currency: 'NZD',
+});
+
+export function todayLocalISO(date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function getActivePromotion(productId: string, promotions: Promotion[], today = new Date()): Promotion | undefined {
+  const date = todayLocalISO(today);
+  return promotions.find((promotion) =>
+    promotion.productId === productId &&
+    promotion.startDate <= date &&
+    promotion.endDate >= date,
+  );
+}
+
+===== FILE: src/context/StoreContext.tsx =====
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { initialData } from '../data';
+import type { Category, Product, Promotion, StoreData, StoreSettings } from '../types';
+
+const STORAGE_KEY = 'million-coin-store-v1';
+
+interface StoreContextValue extends StoreData {
+  persistenceError: string;
+  setProducts: (products: Product[]) => void;
+  setCategories: (categories: Category[]) => void;
+  setPromotions: (promotions: Promotion[]) => void;
+  setStore: (store: StoreSettings) => void;
+}
+
+const StoreContext = createContext<StoreContextValue | null>(null);
+
+function loadStore(): StoreData {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (!stored) return initialData;
+    const parsed: unknown = JSON.parse(stored);
+    if (
+      typeof parsed === 'object' && parsed !== null &&
+      'products' in parsed && Array.isArray(parsed.products) &&
+      'categories' in parsed && Array.isArray(parsed.categories) &&
+      'promotions' in parsed && Array.isArray(parsed.promotions) &&
+      'store' in parsed && typeof parsed.store === 'object' && parsed.store !== null
+    ) return parsed as StoreData;
+    console.error('Saved store data has an unexpected shape; loading the demo data instead.');
+  } catch (error) {
+    console.error('Could not read saved store data.', error);
+  }
+  return initialData;
+}
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [data, setData] = useState<StoreData>(loadStore);
+  const [persistenceError, setPersistenceError] = useState('');
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      setPersistenceError('');
+    } catch (error) {
+      console.error('Could not save store data to local storage.', error);
+      setPersistenceError('Changes could not be saved in this browser. Try a smaller image or clear local storage.');
+    }
+  }, [data]);
+
+  const value = useMemo<StoreContextValue>(() => ({
+    ...data,
+    persistenceError,
+    setProducts: (products) => setData((current) => ({ ...current, products })),
+    setCategories: (categories) => setData((current) => ({ ...current, categories })),
+    setPromotions: (promotions) => setData((current) => ({ ...current, promotions })),
+    setStore: (store) => setData((current) => ({ ...current, store })),
+  }), [data, persistenceError]);
+
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+}
+
+export function useStore() {
+  const context = useContext(StoreContext);
+  if (!context) throw new Error('useStore must be used inside StoreProvider.');
+  return context;
+}
+
+===== FILE: src/components/common.tsx =====
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { currency, getActivePromotion } from '../data';
+import { useStore } from '../context/StoreContext';
+import type { Product } from '../types';
+
+export function Icon({ children, className = '' }: { children: string; className?: string }) {
+  return <span aria-hidden="true" className={`icon ${className}`}>{children}</span>;
+}
+
+export function Brand({ small = false }: { small?: boolean }) {
+  const { store } = useStore();
+  return (
+    <Link className={`brand ${small ? 'brand-small' : ''}`} to="/" aria-label={`${store.name} home`}>
+      <span className="brand-mark">M</span>
+      <span className="brand-copy"><strong>{store.name.replace(/\s+Asian Grocery Shop$/i, '') || store.name}</strong><small>ASIAN GROCERY · INVERCARGILL</small></span>
+    </Link>
+  );
+}
+
+const fallbackImages: Record<string, string> = {
+  noodles: '/images/fallback-noodles.svg',
+  rice: '/images/golden-phoenix-thai-jasmine-rice-5kg.png',
+  sauces: '/images/fallback-sauce.svg',
+  frozen: '/images/fallback-frozen.svg',
+  snacks: '/images/fallback-snacks.svg',
+  drinks: '/images/fallback-drinks.svg',
+  vegetables: '/images/fresh-shanghai-bok-choy-500g.png',
+  ingredients: '/images/fallback-general.svg',
+  household: '/images/fallback-general.svg',
+};
+
+export function ProductImage({ product, alt, className }: { product: Product; alt: string; className?: string }) {
+  const fallback = fallbackImages[product.categoryId] ?? '/images/fallback-general.svg';
+  const [source, setSource] = useState(product.imageUrl || fallback);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    setSource(product.imageUrl || fallback);
+    setFailed(false);
+  }, [product.id, product.imageUrl, fallback]);
+  function handleError() {
+    if (source !== fallback) setSource(fallback);
+    else setFailed(true);
+  }
+  return failed ? <span className={`image-fallback ${className ?? ''}`} aria-hidden="true"><Icon>image</Icon></span> :
+    <img className={className} src={source} alt={alt} loading="lazy" onError={handleError} />;
+}
+
+export function PageIntro({ eyebrow, title, children }: { eyebrow?: string; title: string; children?: React.ReactNode }) {
+  return (
+    <div className="page-intro">
+      {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+      <h1>{title}</h1>
+      {children && <p>{children}</p>}
+    </div>
+  );
+}
+
+export function ProductCard({ product, compact = false }: { product: Product; compact?: boolean }) {
+  const { promotions, categories } = useStore();
+  const promotion = getActivePromotion(product.id, promotions);
+  const category = categories.find((item) => item.id === product.categoryId);
+  return (
+    <article className={`product-card ${compact ? 'product-card-compact' : ''}`}>
+      <Link to={`/products/${product.id}`} className="product-photo" aria-label={`View ${product.name}`}>
+        <ProductImage product={product} alt={product.name} />
+        {product.isNew && <span className="pill pill-new">New</span>}
+        {promotion && <span className="pill pill-sale">{promotion.badge}</span>}
+        {!product.inStock && <span className="pill pill-unavailable">Out of stock</span>}
+      </Link>
+      <div className="product-card-copy">
+        {!compact && <span className="product-brand">{product.brand}{category ? ` · ${category.name}` : ''}</span>}
+        <Link className="product-name" to={`/products/${product.id}`}>{product.name}</Link>
+        <div className="product-price-row">
+          <strong>{currency.format(promotion?.salePrice ?? product.price)}</strong>
+          {promotion && <del>{currency.format(product.price)}</del>}
+        </div>
+        <span className={`stock-label ${product.inStock ? 'stock-yes' : 'stock-no'}`}>
+          <i />{product.inStock ? 'In Stock' : 'Out of Stock'}
+        </span>
+      </div>
+    </article>
+  );
+}
+
+export function ProductGrid({ products, compact = false }: { products: Product[]; compact?: boolean }) {
+  if (!products.length) return <div className="empty-state"><Icon>inventory_2</Icon><h3>No products found</h3><p>Try changing your search or filters.</p></div>;
+  return <div className={`product-grid ${compact ? 'product-grid-compact' : ''}`}>{products.map((product) => <ProductCard key={product.id} product={product} compact={compact} />)}</div>;
+}
+
+export function StoreNotice() {
+  return <p className="demo-notice"><Icon>info</Icon> Demo information: prices, stock and opening hours are sample data and should be confirmed with the store.</p>;
+}
+
+export function StatusMessage({ message, error = false }: { message: string; error?: boolean }) {
+  if (!message) return null;
+  return <div role="status" className={`status-message ${error ? 'status-error' : 'status-success'}`}>{message}</div>;
+}
+
+export function ConfirmButton({ onClick, children, className = 'button button-danger' }: { onClick: () => void; children: React.ReactNode; className?: string }) {
+  return <button type="button" className={className} onClick={() => {
+    if (window.confirm('Are you sure? This action cannot be undone.')) onClick();
+  }}>{children}</button>;
+}
+
+===== FILE: src/components/CustomerLayout.tsx =====
+import { useState } from 'react';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useStore } from '../context/StoreContext';
+import { Brand, Icon, StoreNotice } from './common';
+
+const links = [
+  { to: '/', label: 'Home', end: true },
+  { to: '/products', label: 'Products' },
+  { to: '/new-arrivals', label: 'New Arrivals' },
+  { to: '/special-offers', label: 'Special Offers' },
+  { to: '/about', label: 'About & Contact' },
+];
+
+export default function CustomerLayout() {
+  const { store } = useStore();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const navigate = useNavigate();
+  const phone = store.phone.replace(/[^\d+]/g, '');
+
+  function submitSearch(event: React.FormEvent) {
+    event.preventDefault();
+    navigate(`/products${search.trim() ? `?search=${encodeURIComponent(search.trim())}` : ''}`);
+    setMenuOpen(false);
+  }
+
+  return (
+    <div className="customer-site">
+      <div className="store-strip">
+        <span><Icon>location_on</Icon>{store.address}</span>
+        <span className="strip-hours"><Icon>schedule</Icon>Demo hours — confirm before visiting</span>
+        <a href={`tel:${phone}`}><Icon>call</Icon>{store.phone}</a>
+        <Link to="/admin/login" className="family-link">Family Admin</Link>
+      </div>
+      <header className="customer-header">
+        <div className="customer-header-inner">
+          <Brand />
+          <form className="search-form" role="search" onSubmit={submitSearch}>
+            <Icon>search</Icon>
+            <input aria-label="Search products" placeholder="Search noodles, rice, sauces..." value={search} onChange={(event) => setSearch(event.target.value)} />
+            {search && <button type="button" aria-label="Clear search" onClick={() => setSearch('')}>×</button>}
+          </form>
+          <button className="mobile-menu-toggle" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
+            <Icon>{menuOpen ? 'close' : 'menu'}</Icon>
+          </button>
+        </div>
+        <nav className={`customer-nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main navigation">
+          {links.map(({ to, label, end }) => (
+            <NavLink key={to} to={to} end={end} onClick={() => setMenuOpen(false)}>{label}</NavLink>
+          ))}
+        </nav>
+      </header>
+      {store.announcement && (
+        <div className="announcement"><Icon>campaign</Icon><span>{store.announcement}</span><Link to="/new-arrivals">See new arrivals <Icon>arrow_forward</Icon></Link></div>
+      )}
+      <main><Outlet /></main>
+      <StoreNotice />
+      <footer className="customer-footer">
+        <div className="footer-main">
+          <div><Brand small /><p>Your neighbourhood Asian grocery in Invercargill.</p></div>
+          <div><h3>Visit us</h3><p>{store.address}</p><a href={`tel:${phone}`}>{store.phone}</a></div>
+          <div><h3>Explore</h3><Link to="/products">Product catalogue</Link><Link to="/new-arrivals">New arrivals</Link><Link to="/special-offers">Special offers</Link><Link to="/about">About & contact</Link></div>
+        </div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} {store.name}. All prices in NZD.</span><span>Sample information is editable demo data.</span></div>
+      </footer>
+    </div>
+  );
+}
+
+===== FILE: src/components/AdminLayout.tsx =====
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Brand, Icon, StatusMessage } from './common';
+import { useStore } from '../context/StoreContext';
+
+const adminLinks = [
+  { to: '/admin', label: 'Overview', icon: 'dashboard', end: true },
+  { to: '/admin/products', label: 'Products', icon: 'inventory_2' },
+  { to: '/admin/categories', label: 'Categories', icon: 'category' },
+  { to: '/admin/promotions', label: 'Promotions', icon: 'sell' },
+  { to: '/admin/settings', label: 'Store Settings', icon: 'storefront' },
+];
+
+export default function AdminLayout({ onSignOut }: { onSignOut: () => void }) {
+  const { persistenceError } = useStore();
+  const navigate = useNavigate();
+  function signOut() {
+    onSignOut();
+    navigate('/admin/login');
+  }
+
+  return (
+    <div className="admin-shell">
+      <aside className="admin-sidebar">
+        <div className="admin-brand"><Brand small /><span className="admin-tag">FAMILY ADMIN</span></div>
+        <span className="protected-label"><Icon>lock</Icon> Protected demo area</span>
+        <nav aria-label="Admin navigation">
+          {adminLinks.map(({ to, label, icon, end }) => <NavLink key={to} to={to} end={end}><Icon>{icon}</Icon>{label}</NavLink>)}
+        </nav>
+        <div className="admin-sidebar-bottom">
+          <a href="/" target="_blank" rel="noreferrer"><Icon>open_in_new</Icon>View customer website</a>
+          <button onClick={signOut}><Icon>logout</Icon>Sign out</button>
+        </div>
+      </aside>
+      <div className="admin-main">
+        <header className="admin-mobile-header"><Brand small /><button onClick={signOut}><Icon>logout</Icon><span>Sign out</span></button></header>
+        <nav className="admin-mobile-nav" aria-label="Admin navigation">
+          {adminLinks.map(({ to, label, icon, end }) => <NavLink key={to} to={to} end={end}><Icon>{icon}</Icon><span>{label}</span></NavLink>)}
+        </nav>
+        <div className="admin-content">{persistenceError && <StatusMessage message={persistenceError} error />}<Outlet /></div>
+      </div>
+    </div>
+  );
+}
+
+===== FILE: src/pages/CustomerPages.tsx =====
+import { Link, useSearchParams, useParams } from 'react-router-dom';
+import { currency, getActivePromotion } from '../data';
+import { useStore } from '../context/StoreContext';
+import { PageIntro, ProductGrid, ProductImage, Icon } from '../components/common';
+
+const categoryIcons: Record<string, string> = {
+  noodles: 'ramen_dining',
+  rice: 'rice_bowl',
+  sauces: 'liquor',
+  frozen: 'ac_unit',
+  snacks: 'cookie',
+  drinks: 'local_cafe',
+  vegetables: 'eco',
+  ingredients: 'grocery',
+  household: 'home',
+};
+
+function SectionTitle({ title, text, to, action }: { title: string; text?: string; to?: string; action?: string }) {
+  return <div className="section-title"><div><h2>{title}</h2>{text && <p>{text}</p>}</div>{to && <Link className="text-link" to={to}>{action ?? 'View all'} <Icon>arrow_forward</Icon></Link>}</div>;
+}
+
+export function HomePage() {
+  const { products, categories, store, promotions } = useStore();
+  const arrivals = products.filter((product) => product.isNew).slice(0, 4);
+  const specialProducts = promotions
+    .filter((promotion) => getActivePromotion(promotion.productId, promotions))
+    .map((promotion) => products.find((product) => product.id === promotion.productId))
+    .filter((product): product is NonNullable<typeof product> => Boolean(product))
+    .slice(0, 4);
+
+  return (
+    <div className="home-page">
+      <section className="home-hero">
+        <div className="hero-copy">
+          <span className="eyebrow"><Icon>location_on</Icon>{store.address.replace(/, New Zealand$/i, '')}</span>
+          <h1>Everyday Asian groceries for Invercargill families</h1>
+          <p>Browse our shelves of authentic noodles, fragrant jasmine rice, pantry sauces, frozen dumplings, snacks, and crisp Asian greens before you visit us in town.</p>
+          <div className="hero-actions"><Link className="button button-primary" to="/products">Browse all products <Icon>arrow_forward</Icon></Link><Link className="button button-outline" to="/special-offers">View weekly specials</Link></div>
+          <div className="hero-meta"><span><Icon>storefront</Icon>Local family-run shop</span><span><Icon>payments</Icon>Prices in NZD</span></div>
+        </div>
+        <div className="hero-image"><img src="/images/store-interior.svg" alt="Illustration of the shelves inside an Asian grocery shop" /></div>
+      </section>
+      <section className="content-section category-section">
+        <SectionTitle title="Shop by category" text="Browse the everyday aisles stocked with trusted Asian brands." to="/products" action="All categories" />
+        <div className="category-grid">{categories.map((category) => <Link to={`/products?category=${encodeURIComponent(category.id)}`} className="category-tile" key={category.id}><span className="category-icon"><Icon>{categoryIcons[category.id] ?? 'category'}</Icon></span><strong>{category.name}</strong><Icon className="category-arrow">arrow_forward</Icon></Link>)}</div>
+      </section>
+      <section className="content-section">
+        <SectionTitle title="New arrivals" text="Freshly stocked on our Tay Street shelves this week." to="/new-arrivals" action="See all new arrivals" />
+        <ProductGrid products={arrivals} compact />
+      </section>
+      <section className="content-section offers-section">
+        <SectionTitle title="Special offers" text="A few in-store favourites at a special price." to="/special-offers" action="View all offers" />
+        <ProductGrid products={specialProducts} compact />
+      </section>
+      <section className="visit-banner">
+        <div><span className="eyebrow">Come say hello</span><h2>Visit us in Invercargill</h2><p>{store.address}</p><a href={`tel:${store.phone.replace(/[^\d+]/g, '')}`} className="button button-light"><Icon>call</Icon>Call {store.phone}</a></div>
+        <span className="visit-icon"><Icon>location_on</Icon></span>
+      </section>
+    </div>
+  );
+}
+
+export function ProductsPage() {
+  const { products, categories } = useStore();
+  const [params, setParams] = useSearchParams();
+  const search = params.get('search') ?? '';
+  const category = params.get('category') ?? '';
+  const matchingProducts = products.filter((product) => {
+    const categoryMatch = !category || product.categoryId === category;
+    const term = search.trim().toLowerCase();
+    const searchMatch = !term || [product.name, product.brand, product.description, categories.find((item) => item.id === product.categoryId)?.name].some((value) => value?.toLowerCase().includes(term));
+    return categoryMatch && searchMatch;
+  });
+
+  function updateParam(key: string, value: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next);
+  }
+
+  return (
+    <div className="content-page">
+      <PageIntro eyebrow="Our shelves" title="Product catalogue">
+        Browse {products.length} sample products available at our 82 Tay Street store. All prices are shown in NZD.
+      </PageIntro>
+      <div className="catalogue-toolbar">
+        <label className="filter-field"><span>Category</span><select value={category} onChange={(event) => updateParam('category', event.target.value)}><option value="">All categories</option>{categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+        <label className="filter-field"><span>Search products</span><input value={search} onChange={(event) => updateParam('search', event.target.value)} placeholder="Search by name or brand..." /></label>
+        {(category || search) && <button className="button button-quiet" onClick={() => setParams({})}>Clear filters</button>}
+        <span className="result-count">Showing {matchingProducts.length} of {products.length} products</span>
+      </div>
+      <ProductGrid products={matchingProducts} />
+    </div>
+  );
+}
+
+export function ProductDetailsPage() {
+  const { productId } = useParams();
+  const { products, categories, promotions, store } = useStore();
+  const product = products.find((item) => item.id === productId);
+  if (!product) return <div className="content-page"><div className="empty-state"><Icon>search_off</Icon><h1>Product not found</h1><p>This product may have been removed from the catalogue.</p><Link className="button button-primary" to="/products">Back to products</Link></div></div>;
+  const promotion = getActivePromotion(product.id, promotions);
+  const category = categories.find((item) => item.id === product.categoryId);
+  const related = products.filter((item) => item.id !== product.id && item.categoryId === product.categoryId).slice(0, 4);
+  return (
+    <div className="content-page">
+      <Link to="/products" className="back-link"><Icon>arrow_back</Icon> Back to Product catalogue</Link>
+      <div className="detail-layout">
+        <div className="detail-photo"><ProductImage product={product} alt={product.name} />
+          {!product.inStock && <span className="pill pill-unavailable">Out of stock</span>}
+        </div>
+        <div className="detail-copy">
+          <span className="product-brand">{product.brand}{category ? ` · ${category.name}` : ''}</span>
+          <h1>{product.name}</h1>
+          <div className={`stock-label ${product.inStock ? 'stock-yes' : 'stock-no'}`}><i />{product.inStock ? 'In Stock' : 'Out of Stock'}</div>
+          <div className="detail-prices"><strong>{currency.format(promotion?.salePrice ?? product.price)}</strong>{promotion && <><del>{currency.format(product.price)}</del><span className="pill pill-sale">{promotion.badge}</span></>}</div>
+          <span className="tax-note">NZD (incl. GST) · Sample price, please confirm in store</span>
+          <div className="detail-divider" />
+          <h2>Product description</h2><p>{product.description || 'Ask our friendly team in store for more information about this product.'}</p>
+          <dl className="product-facts"><div><dt>Category</dt><dd>{category?.name ?? 'Uncategorised'}</dd></div><div><dt>Brand</dt><dd>{product.brand || 'Not specified'}</dd></div><div><dt>Availability</dt><dd>{product.inStock ? 'Available in store' : 'Currently out of stock'}</dd></div></dl>
+          <div className="store-availability"><Icon>storefront</Icon><div><strong>Available in store at 82 Tay Street</strong><p>Visit us at {store.address} or call <a href={`tel:${store.phone.replace(/[^\d+]/g, '')}`}>{store.phone}</a> to check shelf stock.</p></div></div>
+        </div>
+      </div>
+      {related.length > 0 && <section className="content-section related-products"><div className="section-title"><h2>You may also like</h2></div><ProductGrid products={related} compact /></section>}
+    </div>
+  );
+}
+
+export function NewArrivalsPage() {
+  const { products } = useStore();
+  const arrivals = [...products.filter((product) => product.isNew)].sort((a, b) => b.arrivalDate.localeCompare(a.arrivalDate));
+  return <div className="content-page"><PageIntro eyebrow="Just landed" title="New arrivals">Recently added groceries, snacks, and fresh greens now on shelves at 82 Tay Street.</PageIntro><ProductGrid products={arrivals} /></div>;
+}
+
+export function SpecialOffersPage() {
+  const { products, promotions } = useStore();
+  const offers = promotions.map((promotion) => ({ promotion, product: products.find((product) => product.id === promotion.productId) })).filter((item) => item.product && getActivePromotion(item.promotion.productId, promotions));
+  return (
+    <div className="content-page">
+      <PageIntro eyebrow="In-store specials" title="Special offers">Promotional prices and dates are editable demo data. Check with the store to confirm availability and offer dates.</PageIntro>
+      <div className="offers-list">{offers.map(({ promotion, product }) => product && <article className="offer-row" key={promotion.id}>
+        <Link className="offer-photo product-photo" to={`/products/${product.id}`}><ProductImage product={product} alt={product.name} /></Link>
+        <div className="offer-details"><span className="product-brand">{product.brand} · Ends {new Date(`${promotion.endDate}T12:00:00`).toLocaleDateString('en-NZ', { day: 'numeric', month: 'short' })}</span><Link to={`/products/${product.id}`} className="product-name">{product.name}</Link><span className={`stock-label ${product.inStock ? 'stock-yes' : 'stock-no'}`}><i />{product.inStock ? 'In Stock' : 'Out of Stock'}</span></div>
+        <div className="offer-price"><span className="pill pill-sale">{promotion.badge}</span><strong>{currency.format(promotion.salePrice)}</strong><del>{currency.format(product.price)}</del></div>
+      </article>)}</div>
+      {!offers.length && <div className="empty-state"><Icon>sell</Icon><h3>No active offers right now</h3><p>Check back soon for new in-store promotions.</p></div>}
+    </div>
+  );
+}
+
+export function AboutPage() {
+  const { store } = useStore();
+  const phone = store.phone.replace(/[^\d+]/g, '');
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(store.address)}`;
+  const embedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(store.address)}&output=embed`;
+  return (
+    <div className="content-page about-page">
+      <div className="about-intro">
+        <div><span className="eyebrow">A local family store</span><h1>Serving the Invercargill community</h1><p>Million Coin Asian Grocery Shop is a neighbourhood store at 82 Tay Street in Invercargill. Find Asian pantry staples, fresh vegetables, frozen favourites, and cooking ingredients for your home.</p><p>Whether you are planning a weeknight stir-fry or looking for a favourite snack, our family is happy to help you find what you need.</p><a className="button button-primary" href={`tel:${phone}`}><Icon>call</Icon>Call the store</a></div>
+        <img src="/images/storefront.svg" alt="Illustration of the Million Coin Asian Grocery Shop storefront" />
+      </div>
+      <section className="contact-section"><div className="section-title"><div><h2>Contact & opening hours</h2><p>Opening hours below are editable demo information. Please call to confirm before visiting.</p></div></div>
+        <div className="contact-layout">
+          <div className="contact-card">
+            <div className="contact-item"><span className="contact-icon"><Icon>location_on</Icon></span><div><small>Store address</small><strong>{store.address}</strong></div></div>
+            <div className="contact-item"><span className="contact-icon"><Icon>call</Icon></span><div><small>Phone</small><a href={`tel:${phone}`}><strong>{store.phone}</strong></a></div></div>
+            {store.email && <div className="contact-item"><span className="contact-icon"><Icon>mail</Icon></span><div><small>Email</small><a href={`mailto:${store.email}`}><strong>{store.email}</strong></a></div></div>}
+            <div className="hours-block"><h3>Demo opening hours</h3>{store.hours.map((hour) => <div className="hours-row" key={hour.label}><span>{hour.label}</span><strong>{hour.value}</strong></div>)}</div>
+            <a className="text-link map-link" href={mapUrl} target="_blank" rel="noreferrer"><Icon>map</Icon>Open in Google Maps <Icon>open_in_new</Icon></a>
+          </div>
+          <div className="map-frame"><iframe title="Map showing 82 Tay Street, Invercargill" src={embedUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" /><a href={mapUrl} target="_blank" rel="noreferrer" className="map-caption"><Icon>location_on</Icon>Get directions <Icon>arrow_forward</Icon></a></div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+===== FILE: src/pages/AdminPages.tsx =====
+import { useMemo, useState, type FormEvent, type ChangeEvent } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { currency, todayLocalISO } from '../data';
+import { useStore } from '../context/StoreContext';
+import type { Category, Product, Promotion, StoreSettings } from '../types';
+import { Icon, ProductImage, StatusMessage } from '../components/common';
+
+function makeId(label: string) {
+  return `${label.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString(36)}`;
+}
+
+function AdminPageTitle({ title, description, action }: { title: string; description: string; action?: React.ReactNode }) {
+  return <div className="admin-page-title"><div><h1>{title}</h1><p>{description}</p></div>{action}</div>;
+}
+
+export function AdminLogin({ onLogin }: { onLogin: () => void }) {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (username.trim() !== 'family' || password !== 'millioncoin') {
+      setError('Those demo credentials did not match. Please try again.');
+      return;
+    }
+    sessionStorage.setItem('million-coin-admin', 'signed-in');
+    onLogin();
+  }
+  return (
+    <main className="login-page">
+      <Link to="/" className="back-link"><Icon>arrow_back</Icon> Back to customer website</Link>
+      <section className="login-card">
+        <div className="login-mark"><Icon>lock</Icon></div>
+        <span className="eyebrow">Family admin</span><h1>Welcome back</h1>
+        <p>Sign in to manage the store catalogue and information.</p>
+        <div className="demo-credentials"><strong>Demo login credentials</strong><span>Username: <b>family</b></span><span>Password: <b>millioncoin</b></span><small>This frontend-only sign-in is for the prototype and is not production security.</small></div>
+        <form className="form-stack" onSubmit={submit}>
+          <label>Username<input autoComplete="username" required value={username} onChange={(event) => setUsername(event.target.value)} /></label>
+          <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
+          {error && <StatusMessage message={error} error />}
+          <button className="button button-primary button-full" type="submit">Sign in <Icon>arrow_forward</Icon></button>
+        </form>
+      </section>
+    </main>
+  );
+}
+
+export function AdminDashboard() {
+  const { products, categories, promotions, store, setStore } = useStore();
+  const [saved, setSaved] = useState('');
+  const [form, setForm] = useState(store);
+  const activePromotions = promotions.filter((offer) => offer.startDate <= todayLocalISO() && offer.endDate >= todayLocalISO());
+  const inStock = products.filter((product) => product.inStock).length;
+  function saveSettings(event: FormEvent) {
+    event.preventDefault();
+    setStore(form);
+    setSaved('Store details and homepage announcement saved.');
+    window.setTimeout(() => setSaved(''), 3500);
+  }
+  return (
+    <div>
+      <AdminPageTitle title="Store overview" description="Welcome back. Manage products, categories, specials, and store information." action={<Link className="button button-primary" to="/admin/products/new"><Icon>add</Icon>Add new product</Link>} />
+      <div className="stats-grid">
+        <article className="stat-card"><span className="stat-icon"><Icon>inventory_2</Icon></span><span>Total products</span><strong>{products.length}</strong><small>{inStock} marked in stock</small></article>
+        <article className="stat-card"><span className="stat-icon"><Icon>category</Icon></span><span>Categories</span><strong>{categories.length}</strong><small>Active grocery aisles</small></article>
+        <article className="stat-card"><span className="stat-icon stat-warning"><Icon>warning</Icon></span><span>Out of stock</span><strong>{products.length - inStock}</strong><small>Review availability</small></article>
+        <article className="stat-card"><span className="stat-icon"><Icon>sell</Icon></span><span>Active promotions</span><strong>{activePromotions.length}</strong><small>Sample date-based offers</small></article>
+      </div>
+      <div className="dashboard-grid">
+        <section className="admin-panel">
+          <div className="panel-heading"><div><h2>Active promotions</h2><p>Current in-store special offers</p></div><Link to="/admin/promotions" className="text-link">Manage offers <Icon>arrow_forward</Icon></Link></div>
+          {activePromotions.length ? <div className="dashboard-offers">{activePromotions.map((offer) => {
+            const product = products.find((item) => item.id === offer.productId);
+            return product ? <div className="dashboard-offer" key={offer.id}><ProductImage product={product} alt="" /><div><strong>{product.name}</strong><small>{offer.startDate} – {offer.endDate}</small></div><span><del>{currency.format(product.price)}</del><b>{currency.format(offer.salePrice)}</b></span></div> : null;
+          })}</div> : <p className="muted-copy">There are no promotions active today.</p>}
+        </section>
+        <section className="admin-panel">
+          <div className="panel-heading"><div><h2>Store info & announcement</h2><p>Shown on your customer website</p></div></div>
+          <form onSubmit={saveSettings} className="form-stack">
+            <label>Homepage announcement<textarea required rows={3} value={form.announcement} onChange={(event) => setForm({ ...form, announcement: event.target.value })} /></label>
+            <label>Phone<input required value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} /></label>
+            <label>Store address<input required value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} /></label>
+            {saved && <StatusMessage message={saved} />}
+            <button type="submit" className="button button-primary">Save store details</button>
+          </form>
+        </section>
+      </div>
+      <p className="admin-demo-note"><Icon>info</Icon> This prototype stores data in this browser only. Product prices, stock, hours and sample content are unverified demo data.</p>
+    </div>
+  );
+}
+
+export function AdminProducts() {
+  const { products, categories, promotions, setProducts, setPromotions } = useStore();
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('');
+  const [stock, setStock] = useState('');
+  const filtered = products.filter((product) => {
+    const term = search.trim().toLowerCase();
+    return (!term || `${product.name} ${product.brand}`.toLowerCase().includes(term)) &&
+      (!category || product.categoryId === category) &&
+      (!stock || product.inStock === (stock === 'in'));
+  });
+  function deleteProduct(product: Product) {
+    if (!window.confirm(`Are you sure you want to delete "${product.name}"? This cannot be undone.`)) return;
+    setProducts(products.filter((item) => item.id !== product.id));
+    setPromotions(promotions.filter((offer) => offer.productId !== product.id));
+  }
+  return (
+    <div>
+      <AdminPageTitle title="Manage products" description={`Add, edit, or update stock availability for ${products.length} sample products.`} action={<Link to="/admin/products/new" className="button button-primary"><Icon>add</Icon>Add product</Link>} />
+      <div className="admin-toolbar">
+        <label className="search-control"><Icon>search</Icon><input aria-label="Search products" placeholder="Search by product name or brand..." value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+        <select aria-label="Filter by category" value={category} onChange={(event) => setCategory(event.target.value)}><option value="">All categories</option>{categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+        <select aria-label="Filter by stock status" value={stock} onChange={(event) => setStock(event.target.value)}><option value="">All stock statuses</option><option value="in">In Stock</option><option value="out">Out of Stock</option></select>
+        <span className="result-count">{filtered.length} products</span>
+      </div>
+      <div className="admin-table-wrap">
+        <table className="admin-table"><thead><tr><th>Product</th><th>Category</th><th>Price (NZD)</th><th>Availability</th><th>Actions</th></tr></thead>
+          <tbody>{filtered.map((product) => <tr key={product.id}>
+            <td><div className="table-product"><ProductImage product={product} alt="" /><div><strong>{product.name}</strong><small>{product.brand}{product.isNew ? ' · New arrival' : ''}</small></div></div></td>
+            <td>{categories.find((item) => item.id === product.categoryId)?.name ?? 'Uncategorised'}</td>
+            <td>{currency.format(product.price)}</td><td><span className={`stock-label ${product.inStock ? 'stock-yes' : 'stock-no'}`}><i />{product.inStock ? 'In Stock' : 'Out of Stock'}</span></td>
+            <td><div className="table-actions"><Link to={`/admin/products/${product.id}/edit`} className="button button-small button-outline">Edit</Link><button className="button button-small button-danger-outline" onClick={() => deleteProduct(product)}>Delete</button></div></td>
+          </tr>)}</tbody>
+        </table>
+        {!filtered.length && <div className="table-empty">No products match those filters.</div>}
+      </div>
+      <p className="admin-demo-note"><Icon>info</Icon> Sample product data is for demonstration. Confirm prices and stock in store.</p>
+    </div>
+  );
+}
+
+const blankProduct: Omit<Product, 'id'> = {
+  name: '', brand: '', categoryId: '', price: Number.NaN, description: '', inStock: true, isNew: false, imageUrl: '', arrivalDate: '',
+};
+
+export function ProductEditor() {
+  const { productId } = useParams();
+  const navigate = useNavigate();
+  const { products, categories, setProducts } = useStore();
+  const existing = products.find((product) => product.id === productId);
+  const [form, setForm] = useState<Omit<Product, 'id'>>(() => existing ? { ...existing } : { ...blankProduct, categoryId: categories[0]?.id ?? '' });
+  const [error, setError] = useState('');
+  const [fileError, setFileError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  function choosePhoto(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setFileError('Choose an image file in JPG, PNG, or WebP format.');
+      return;
+    }
+    if (file.size > 1_500_000) {
+      setFileError('Choose an image smaller than 1.5 MB so it can be stored in this browser.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        const dataUrl = reader.result;
+        const preview = new Image();
+        preview.onload = () => {
+          setForm((current) => ({ ...current, imageUrl: dataUrl }));
+          setFileError('');
+        };
+        preview.onerror = () => setFileError('The selected file is not a valid image. Please choose another photo.');
+        preview.src = dataUrl;
+      } else setFileError('The selected photo could not be read. Please choose another image.');
+    };
+    reader.onerror = () => setFileError('The selected photo could not be read. Please choose another image.');
+    reader.readAsDataURL(file);
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    setError('');
+    if (!categories.some((category) => category.id === form.categoryId)) {
+      setError('Choose a product category before saving.');
+      return;
+    }
+    if (!Number.isFinite(form.price) || form.price < 0) {
+      setError('Enter a valid product price of zero or more.');
+      return;
+    }
+    if (form.isNew && !form.arrivalDate) {
+      setError('Add an arrival date for a product marked as a new arrival.');
+      return;
+    }
+    setSaving(true);
+    const savedProduct: Product = { ...form, id: existing?.id ?? makeId(form.name) };
+    setProducts(existing ? products.map((product) => product.id === existing.id ? savedProduct : product) : [savedProduct, ...products]);
+    navigate('/admin/products');
+  }
+
+  return (
+    <div className="editor-page">
+      <Link to="/admin/products" className="back-link"><Icon>arrow_back</Icon> Back to Manage products</Link>
+      <AdminPageTitle title={existing ? 'Edit product' : 'Add product'} description="Product details are shared with the customer-facing catalogue." />
+      <form className="editor-form admin-panel" onSubmit={submit}>
+        <div className="photo-upload">
+          <div className={`upload-preview ${form.imageUrl ? 'has-photo' : ''}`}>{form.imageUrl ? <img src={form.imageUrl} alt="Product preview" onError={(event) => { event.currentTarget.hidden = true; }} /> : <Icon>image</Icon>}</div>
+          <div><h2>Product photo</h2><p>Choose an image from your device. JPG, PNG or WebP, up to 1.5 MB.</p><label className="button button-outline upload-button"><Icon>photo_camera</Icon>Take photo or choose photo<input type="file" accept="image/*" capture="environment" onChange={choosePhoto} /></label>{fileError && <span className="field-error">{fileError}</span>}</div>
+        </div>
+        <div className="form-grid">
+          <label className="field-wide">Product name<input required maxLength={100} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} /></label>
+          <label>Brand<input required maxLength={60} value={form.brand} onChange={(event) => setForm({ ...form, brand: event.target.value })} /></label>
+          <label>Category<select required value={form.categoryId} onChange={(event) => setForm({ ...form, categoryId: event.target.value })}>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+          <label>Price (NZD)<div className="input-prefix"><span>$</span><input type="number" min="0" step="0.01" required value={Number.isFinite(form.price) ? form.price : ''} onChange={(event) => setForm({ ...form, price: event.target.value ? Number(event.target.value) : Number.NaN })} /></div></label>
+          <label>Stock availability<select value={form.inStock ? 'yes' : 'no'} onChange={(event) => setForm({ ...form, inStock: event.target.value === 'yes' })}><option value="yes">In Stock</option><option value="no">Out of Stock</option></select></label>
+          <label className="field-wide">Product description<textarea rows={4} maxLength={700} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} /></label>
+          <label className="checkbox-field field-wide"><input type="checkbox" checked={form.isNew} onChange={(event) =>           setForm({ ...form, isNew: event.target.checked, arrivalDate: event.target.checked ? (form.arrivalDate || todayLocalISO()) : form.arrivalDate })} /><span><strong>Feature in “New arrivals”</strong><small>Show this product on the customer new arrivals page.</small></span></label>
+          {form.isNew && <label>Arrival date<input type="date" required value={form.arrivalDate} onChange={(event) => setForm({ ...form, arrivalDate: event.target.value })} /></label>}
+        </div>
+        {error && <StatusMessage message={error} error />}
+        <div className="form-actions"><Link className="button button-quiet" to="/admin/products">Cancel</Link><button disabled={saving} className="button button-primary" type="submit">{existing ? 'Save changes' : 'Save product'}</button></div>
+      </form>
+    </div>
+  );
+}
+
+export function AdminCategories() {
+  const { categories, products, setCategories, setProducts } = useStore();
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [editing, setEditing] = useState<string | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  function addCategory(event: FormEvent) {
+    event.preventDefault();
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    if (categories.some((category) => category.name.toLowerCase() === trimmed.toLowerCase())) {
+      setError('A category with that name already exists.');
+      return;
+    }
+    setCategories([...categories, { id: makeId(trimmed), name: trimmed, description: description.trim() }]);
+    setName(''); setDescription(''); setError(''); setMessage('Category added.');
+  }
+  function saveEdit(category: Category) {
+    const trimmed = editName.trim();
+    if (!trimmed) { setError('Category name cannot be empty.'); return; }
+    if (categories.some((item) => item.id !== category.id && item.name.toLowerCase() === trimmed.toLowerCase())) {
+      setError('A category with that name already exists.');
+      return;
+    }
+    setCategories(categories.map((item) => item.id === category.id ? { ...item, name: trimmed, description: editDescription.trim() } : item));
+    setEditing(null); setError(''); setMessage('Category updated.');
+  }
+  function deleteCategory(category: Category) {
+    if (categories.length <= 1) { setError('Keep at least one category in the catalogue.'); return; }
+    const reassignment = categories.find((item) => item.id !== category.id);
+    if (!reassignment) return;
+    if (!window.confirm(`Delete "${category.name}"? Products in this category will move to "${reassignment.name}".`)) return;
+    setProducts(products.map((product) => product.categoryId === category.id ? { ...product, categoryId: reassignment.id } : product));
+    setCategories(categories.filter((item) => item.id !== category.id));
+    setError(''); setMessage(`Category deleted. Its products were moved to ${reassignment.name}.`);
+  }
+  return (
+    <div>
+      <AdminPageTitle title="Category management" description={`Organise how products appear on the customer website. ${categories.length} active categories.`} />
+      <div className="admin-panel category-create">
+        <h2>Add new category</h2><p>Create a grocery aisle for the product catalogue.</p>
+        <form className="category-form" onSubmit={addCategory}>
+          <label>Category name<input required maxLength={60} placeholder="e.g., Tea & Matcha" value={name} onChange={(event) => setName(event.target.value)} /></label>
+          <label>Short description<input maxLength={140} placeholder="A short description for shoppers" value={description} onChange={(event) => setDescription(event.target.value)} /></label>
+          <button className="button button-primary" type="submit"><Icon>add</Icon>Add category</button>
+        </form>
+        {error && <StatusMessage message={error} error />}{message && <StatusMessage message={message} />}
+      </div>
+      <section className="admin-panel category-list">
+        <div className="panel-heading"><div><h2>Categories</h2><p>Product counts update automatically.</p></div></div>
+        {categories.map((category) => {
+          const count = products.filter((product) => product.categoryId === category.id).length;
+          return <div className="category-row" key={category.id}>
+            {editing === category.id ? <div className="category-edit-fields"><input aria-label="Category name" value={editName} onChange={(event) => setEditName(event.target.value)} /><input aria-label="Category description" value={editDescription} onChange={(event) => setEditDescription(event.target.value)} /><button className="button button-small button-primary" onClick={() => saveEdit(category)}>Save</button><button className="button button-small button-quiet" onClick={() => setEditing(null)}>Cancel</button></div> :
+              <><div className="category-row-name"><span className="category-icon"><Icon>category</Icon></span><div><strong>{category.name}</strong><small>{category.description || 'No description'}</small></div></div><span className="category-count">{count} {count === 1 ? 'product' : 'products'}</span><div className="table-actions"><button className="button button-small button-outline" onClick={() => { setEditing(category.id); setEditName(category.name); setEditDescription(category.description); setError(''); }}>Edit</button><button className="button button-small button-danger-outline" onClick={() => deleteCategory(category)}>Delete</button></div></>}
+          </div>;
+        })}
+      </section>
+    </div>
+  );
+}
+
+const dateToday = todayLocalISO();
+const defaultEnd = new Date();
+defaultEnd.setDate(defaultEnd.getDate() + 7);
+const defaultEndDate = todayLocalISO(defaultEnd);
+
+export function AdminPromotions() {
+  const { products, promotions, store, setPromotions, setStore } = useStore();
+  const [productId, setProductId] = useState('');
+  const [salePrice, setSalePrice] = useState('');
+  const [badge, setBadge] = useState('');
+  const [startDate, setStartDate] = useState(dateToday);
+  const [endDate, setEndDate] = useState(defaultEndDate);
+  const [announcement, setAnnouncement] = useState(store.announcement);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [editing, setEditing] = useState<string | null>(null);
+  const availableProducts = useMemo(() => products.filter((product) => productId === product.id || !promotions.some((offer) => offer.productId === product.id && offer.id !== editing)), [products, promotions, productId, editing]);
+  function publish(event: FormEvent) {
+    event.preventDefault(); setError(''); setMessage('');
+    const selectedProduct = products.find((product) => product.id === productId);
+    const price = Number(salePrice);
+    if (!selectedProduct) { setError('Choose a product for this offer.'); return; }
+    if (!Number.isFinite(price) || price < 0 || price >= selectedProduct.price) { setError('Sale price must be greater than or equal to $0 and lower than the regular price.'); return; }
+    if (!startDate || !endDate || endDate < startDate) { setError('Choose valid dates. The end date must be on or after the start date.'); return; }
+    const label = badge.trim() || `Save ${currency.format(selectedProduct.price - price)}`;
+    const promotion: Promotion = { id: editing ?? makeId('offer'), productId, salePrice: price, badge: label, startDate, endDate };
+    setPromotions(editing ? promotions.map((item) => item.id === editing ? promotion : item) : [...promotions, promotion]);
+    resetForm(); setMessage(editing ? 'Promotion updated.' : 'Promotion published.');
+  }
+  function resetForm() {
+    setEditing(null); setProductId(''); setSalePrice(''); setBadge(''); setStartDate(dateToday); setEndDate(defaultEndDate);
+  }
+  function editOffer(offer: Promotion) {
+    setEditing(offer.id); setProductId(offer.productId); setSalePrice(String(offer.salePrice)); setBadge(offer.badge); setStartDate(offer.startDate); setEndDate(offer.endDate); setError('');
+  }
+  function endOffer(offer: Promotion) {
+    if (!window.confirm('End this promotion now? It will no longer appear on the customer website.')) return;
+    setPromotions(promotions.filter((item) => item.id !== offer.id));
+    if (editing === offer.id) resetForm();
+    setMessage('Promotion ended.');
+  }
+  function saveBanner(event: FormEvent) {
+    event.preventDefault();
+    setStore({ ...store, announcement: announcement.trim() });
+    setMessage('Homepage announcement updated.');
+  }
+  return (
+    <div>
+      <AdminPageTitle title="Promotions management" description="Set discounted prices, promotion dates, and the homepage announcement banner." />
+      <section className="admin-panel announcement-admin">
+        <div className="panel-heading"><div><h2><Icon>campaign</Icon> Homepage promotional banner</h2><p>Shown at the top of the customer website.</p></div></div>
+        <form className="banner-form" onSubmit={saveBanner}><label>Banner message<textarea rows={2} maxLength={240} value={announcement} onChange={(event) => setAnnouncement(event.target.value)} placeholder="Write an announcement for your customers..." /></label><button className="button button-outline" type="submit">Update banner</button></form>
+      </section>
+      <section className="admin-panel promotion-create">
+        <div className="panel-heading"><div><h2>{editing ? 'Edit special offer' : 'Create special offer'}</h2><p>Offer prices display while the promotion dates are active.</p></div></div>
+        <form onSubmit={publish} className="promotion-form">
+          <label className="field-wide">Select product<select required value={productId} onChange={(event) => setProductId(event.target.value)}><option value="">Choose a product…</option>{availableProducts.map((product) => <option value={product.id} key={product.id}>{product.name} (Regular {currency.format(product.price)})</option>)}</select></label>
+          <label>Sale price (NZD)<div className="input-prefix"><span>$</span><input required type="number" min="0" step="0.01" value={salePrice} onChange={(event) => setSalePrice(event.target.value)} /></div></label>
+          <label>Badge label<input maxLength={35} placeholder="e.g., Save $2.00" value={badge} onChange={(event) => setBadge(event.target.value)} /></label>
+          <label>Start date<input type="date" required value={startDate} onChange={(event) => setStartDate(event.target.value)} /></label>
+          <label>End date<input type="date" required min={startDate} value={endDate} onChange={(event) => setEndDate(event.target.value)} /></label>
+          {error && <div className="field-wide"><StatusMessage message={error} error /></div>}
+          <div className="form-actions field-wide"><button className="button button-primary" type="submit"><Icon>sell</Icon>{editing ? 'Save offer' : 'Publish special offer'}</button>{editing && <button className="button button-quiet" type="button" onClick={resetForm}>Cancel edit</button>}</div>
+        </form>
+      </section>
+      {message && <StatusMessage message={message} />}
+      <section className="admin-panel promotion-list">
+        <div className="panel-heading"><div><h2>All promotions</h2><p>{promotions.length} offers in the promotion list.</p></div></div>
+        {!promotions.length && <p className="muted-copy">No promotions have been created.</p>}
+        {promotions.map((offer) => {
+          const product = products.find((item) => item.id === offer.productId);
+          if (!product) return null;
+          const active = offer.startDate <= dateToday && offer.endDate >= dateToday;
+          return <article className="promotion-row" key={offer.id}>
+            <ProductImage product={product} alt="" /><div className="promotion-product"><strong>{product.name}</strong><small>{offer.startDate} – {offer.endDate} · {active ? 'Active' : offer.endDate < dateToday ? 'Ended' : 'Scheduled'}</small></div>
+            <div className="promotion-prices"><span>{currency.format(offer.salePrice)}</span><del>{currency.format(product.price)}</del><small>{offer.badge}</small></div>
+            <div className="table-actions"><button className="button button-small button-outline" onClick={() => editOffer(offer)}>Edit</button><button className="button button-small button-danger-outline" onClick={() => endOffer(offer)}>End offer</button></div>
+          </article>;
+        })}
+      </section>
+    </div>
+  );
+}
+
+export function AdminSettings() {
+  const { store, setStore } = useStore();
+  const [form, setForm] = useState<StoreSettings>(store);
+  const [message, setMessage] = useState('');
+  function updateHours(index: number, value: string) {
+    setForm((current) => ({ ...current, hours: current.hours.map((hour, i) => i === index ? { ...hour, value } : hour) }));
+  }
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    setStore(form);
+    setMessage('Store settings saved and published to the customer website.');
+    window.setTimeout(() => setMessage(''), 3500);
+  }
+  return (
+    <div>
+      <AdminPageTitle title="Store settings" description="Changes saved here update the header, footer, and Contact page on the customer website." />
+      <form onSubmit={submit} className="admin-panel settings-form">
+        <div className="panel-heading"><div><h2>Store information</h2><p>Contact details and hours are displayed to customers.</p></div></div>
+        <label>Store name<input required maxLength={100} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} /></label>
+        <div className="form-grid">
+          <label>Phone number<input required type="tel" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} /></label>
+          <label>Email address<input type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></label>
+          <label className="field-wide">Street address<input required value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} /></label>
+        </div>
+        <div className="settings-hours"><h3>Opening hours <span className="demo-inline">editable demo data</span></h3>{form.hours.map((hour, index) => <label key={hour.label}><span>{hour.label}</span><input value={hour.value} onChange={(event) => updateHours(index, event.target.value)} /></label>)}</div>
+        <div className="form-actions">{message && <StatusMessage message={message} />}<button type="submit" className="button button-primary">Save store settings</button></div>
+        <p className="admin-demo-note"><Icon>info</Icon> Opening hours have not been verified. This demo stores changes only in this browser.</p>
+      </form>
+    </div>
+  );
+}
+
+===== FILE: src/styles.css =====
+:root {
+  font-family: "Instrument Sans", sans-serif;
+  color: #181d17;
+  background: #fff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --primary: #00652c;
+  --primary-light: #15803d;
+  --secondary: #436648;
+  --secondary-soft: #d8f3dc;
+  --surface-soft: #f4f7f4;
+  --surface-mid: #eaeFe6;
+  --line: #e2e8e1;
+  --muted: #647064;
+  --danger: #a82424;
+  --radius: 12px;
+  --shadow: 0 2px 10px rgba(24, 45, 28, .06);
+}
+
+* { box-sizing: border-box; }
+html { min-width: 320px; scroll-behavior: smooth; }
+body { margin: 0; min-width: 320px; min-height: 100vh; font-size: 15px; line-height: 1.55; }
+button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+h1, h2, h3, p { margin-top: 0; }
+h1, h2, h3 { font-family: "Red Hat Text", sans-serif; }
+h1 { font-size: clamp(2rem, 3.3vw, 2.75rem); line-height: 1.16; letter-spacing: -.025em; }
+h2 { font-size: 1.5rem; line-height: 1.35; }
+h3 { font-size: 1.12rem; line-height: 1.4; }
+.icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; font-family: "Material Symbols Outlined"; font-size: 20px; font-weight: 400; line-height: 1; font-style: normal; font-feature-settings: "liga"; -webkit-font-feature-settings: "liga"; white-space: nowrap; direction: ltr; vertical-align: middle; }
+.eyebrow { display: inline-flex; align-items: center; gap: 7px; color: var(--primary); font-size: .79rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.eyebrow .icon { font-size: 17px; }
+.button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 9px; padding: 10px 18px; border: 1px solid transparent; border-radius: 8px; font-size: .9rem; font-weight: 700; line-height: 1.2; text-align: center; transition: background .16s ease, color .16s ease, border-color .16s ease, transform .16s ease; }
+.button:hover { transform: translateY(-1px); }
+.button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(21, 128, 61, .28); outline-offset: 2px; }
+.button .icon { font-size: 18px; }
+.button-primary { background: var(--primary); color: #fff; }
+.button-primary:hover { background: #005323; }
+.button-outline { border-color: #b8c5b8; background: #fff; color: var(--primary); }
+.button-outline:hover { border-color: var(--primary); background: #f5faf5; }
+.button-quiet { background: transparent; color: var(--muted); }
+.button-quiet:hover { background: var(--surface-soft); color: var(--primary); }
+.button-light { background: #fff; color: var(--primary); }
+.button-light:hover { background: #edf5ed; }
+.button-danger { background: var(--danger); color: #fff; }
+.button-danger-outline { border: 1px solid #e6c6c6; background: #fff; color: var(--danger); }
+.button-danger-outline:hover { background: #fff6f5; border-color: var(--danger); }
+.button-small { min-height: 34px; padding: 7px 11px; font-size: .8rem; }
+.button-full { width: 100%; }
+.muted-copy { color: var(--muted); }
+.text-link { display: inline-flex; align-items: center; gap: 7px; color: var(--primary); font-size: .88rem; font-weight: 700; white-space: nowrap; }
+.text-link:hover { text-decoration: underline; }
+.text-link .icon { font-size: 18px; }
+
+/* Customer site header and shared frame */
+.customer-site { min-height: 100vh; background: #fff; }
+.store-strip { display: flex; min-height: 37px; align-items: center; justify-content: center; gap: 28px; padding: 6px 24px; background: #f4f7f4; color: #465146; font-size: .74rem; }
+.store-strip > span, .store-strip > a { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.store-strip .icon { color: var(--primary); font-size: 16px; }
+.store-strip a:hover { color: var(--primary); }
+.family-link { margin-left: auto; color: var(--primary); font-weight: 700; }
+.customer-header { position: relative; z-index: 3; background: #fff; }
+.customer-header-inner { display: flex; width: min(1200px, calc(100% - 48px)); min-height: 83px; align-items: center; justify-content: space-between; gap: 32px; margin: auto; }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-width: 205px; color: var(--primary); }
+.brand-mark { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 50%; background: var(--primary); color: white; font-family: "Red Hat Text", sans-serif; font-size: 24px; font-weight: 700; }
+.brand-copy { display: flex; flex-direction: column; line-height: 1.22; }
+.brand-copy strong { font-family: "Red Hat Text", sans-serif; font-size: 1.05rem; letter-spacing: .025em; text-transform: uppercase; }
+.brand-copy small { margin-top: 4px; color: #617161; font-size: .59rem; font-weight: 700; letter-spacing: .07em; }
+.brand-small { min-width: auto; }
+.brand-small .brand-mark { width: 36px; height: 36px; font-size: 20px; }
+.brand-small .brand-copy strong { font-size: .94rem; }
+.brand-small .brand-copy small { font-size: .54rem; }
+.search-form { display: flex; width: min(440px, 42vw); height: 44px; align-items: center; gap: 10px; padding: 0 13px; border: 1px solid #dfe5df; border-radius: 9px; background: #f8faf8; color: #657165; }
+.search-form:focus-within { border-color: #84a98b; background: white; box-shadow: 0 0 0 3px rgba(0, 101, 44, .07); }
+.search-form .icon { font-size: 20px; }
+.search-form input { width: 100%; border: 0; outline: 0; background: transparent; color: #181d17; font-size: .86rem; }
+.search-form input::placeholder { color: #879087; }
+.search-form button { border: 0; background: none; color: var(--muted); font-size: 1.35rem; }
+.customer-nav { display: flex; min-height: 49px; justify-content: center; gap: clamp(22px, 4vw, 56px); border-top: 1px solid #f1f3f1; }
+.customer-nav a { position: relative; display: inline-flex; align-items: center; padding: 0 1px; color: #4a554a; font-size: .88rem; font-weight: 600; }
+.customer-nav a:hover, .customer-nav a.active { color: var(--primary); }
+.customer-nav a.active::after { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; border-radius: 4px 4px 0 0; background: var(--primary); content: ""; }
+.mobile-menu-toggle { display: none; }
+.announcement { display: flex; min-height: 43px; align-items: center; justify-content: center; gap: 12px; padding: 8px 20px; background: #e7f2e7; color: #25462a; font-size: .81rem; }
+.announcement > .icon { color: var(--primary); }
+.announcement a { display: inline-flex; align-items: center; gap: 4px; margin-left: 12px; color: var(--primary); font-weight: 700; white-space: nowrap; }
+.announcement a .icon { font-size: 16px; }
+
+/* Customer landing page */
+.home-page { padding-bottom: 56px; }
+.home-hero { display: grid; width: min(1200px, calc(100% - 48px)); min-height: 460px; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 64px; margin: 26px auto 0; padding: 46px 0 58px; }
+.hero-copy { max-width: 560px; }
+.hero-copy h1 { max-width: 570px; margin: 17px 0; font-size: clamp(2.4rem, 4vw, 3.35rem); }
+.hero-copy > p { max-width: 535px; margin-bottom: 25px; color: #5a655a; font-size: 1.01rem; line-height: 1.72; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 11px; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 28px; color: #687368; font-size: .78rem; }
+.hero-meta span { display: inline-flex; align-items: center; gap: 6px; }
+.hero-meta .icon { color: var(--primary); font-size: 18px; }
+.hero-image { position: relative; height: 380px; overflow: hidden; border-radius: 18px; background: #e8eee6; box-shadow: 0 16px 40px rgba(33, 54, 35, .13); }
+.hero-image::after { position: absolute; inset: 45% 0 0; background: linear-gradient(0deg, rgba(20, 33, 20, .28), transparent); content: ""; }
+.hero-image img { width: 100%; height: 100%; object-fit: cover; }
+.content-section { width: min(1200px, calc(100% - 48px)); margin: 0 auto 62px; }
+.section-title { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 23px; }
+.section-title h2 { margin: 0 0 4px; font-size: 1.65rem; }
+.section-title p { margin: 0; color: var(--muted); font-size: .9rem; }
+.category-section { padding-top: 28px; }
+.category-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.category-tile { position: relative; display: flex; min-height: 98px; align-items: center; gap: 13px; padding: 15px; border: 1px solid #e8ede7; border-radius: 11px; background: #fff; transition: border-color .16s, transform .16s, box-shadow .16s; }
+.category-tile:hover { transform: translateY(-2px); border-color: #a6c6aa; box-shadow: var(--shadow); }
+.category-icon { display: grid; width: 43px; height: 43px; flex: 0 0 auto; place-items: center; border-radius: 11px; background: #edf5ed; color: var(--primary); }
+.category-icon .icon { font-size: 22px; }
+.category-tile strong { padding-right: 10px; font-size: .85rem; line-height: 1.3; }
+.category-arrow { position: absolute; top: 50%; right: 11px; color: #899589; font-size: 16px; transform: translateY(-50%); }
+.product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.product-grid-compact { gap: 18px; }
+.product-card { min-width: 0; overflow: hidden; border: 1px solid #e7ebe6; border-radius: 12px; background: #fff; transition: box-shadow .2s, transform .2s; }
+.product-card:hover { transform: translateY(-3px); box-shadow: 0 9px 24px rgba(29, 52, 31, .09); }
+.product-photo { position: relative; display: block; aspect-ratio: 1.16 / 1; overflow: hidden; background: #f0f3ef; }
+.product-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
+.image-fallback { display: grid; place-items: center; overflow: hidden; background: #f0f3ef; color: #819181; }
+.image-fallback .icon { font-size: 30px; }
+.product-photo > .image-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
+.detail-photo > .image-fallback { width: 100%; min-height: 450px; }
+.dashboard-offer > .image-fallback { width: 48px; height: 48px; border-radius: 7px; }
+.table-product > .image-fallback { width: 48px; height: 48px; flex: 0 0 auto; border-radius: 7px; }
+.promotion-row > .image-fallback { width: 54px; height: 54px; border-radius: 7px; }
+.product-card:hover .product-photo img { transform: scale(1.035); }
+.product-photo.photo-missing::after { position: absolute; inset: 0; display: grid; place-items: center; color: #849184; font-family: "Material Symbols Outlined"; font-size: 54px; content: "image"; }
+.pill { display: inline-flex; min-height: 24px; align-items: center; justify-content: center; padding: 4px 9px; border-radius: 100px; font-size: .69rem; font-weight: 700; line-height: 1; }
+.product-photo .pill { position: absolute; top: 10px; left: 10px; }
+.product-photo .pill + .pill { top: 40px; }
+.pill-new { background: #d8f3dc; color: #17572b; }
+.pill-sale { background: #ffebc1; color: #784b08; }
+.pill-unavailable { background: #eee; color: #626662; }
+.product-card-copy { display: flex; min-height: 148px; flex-direction: column; align-items: flex-start; padding: 13px 15px 15px; }
+.product-brand { display: block; margin-bottom: 5px; color: #6a7569; font-size: .73rem; }
+.product-name { display: block; margin: 0 0 9px; color: #202820; font-family: "Red Hat Text", sans-serif; font-size: 1rem; font-weight: 600; line-height: 1.4; }
+.product-name:hover { color: var(--primary); }
+.product-price-row { display: flex; align-items: center; gap: 9px; margin-top: auto; }
+.product-price-row strong, .offer-price strong { color: var(--primary); font-size: 1.08rem; }
+.product-price-row del, .offer-price del { color: #818981; font-size: .81rem; }
+.stock-label { display: inline-flex; align-items: center; gap: 6px; color: #517153; font-size: .73rem; font-weight: 600; }
+.stock-label i { width: 7px; height: 7px; border-radius: 50%; background: #3c9250; }
+.stock-no { color: #747773; }
+.stock-no i { background: #9c9e9a; }
+.product-card .stock-label { margin-top: 5px; }
+.offers-section { padding: 35px 0 5px; }
+.visit-banner { display: flex; width: min(1200px, calc(100% - 48px)); min-height: 224px; align-items: center; justify-content: space-between; margin: 0 auto; padding: 35px 48px; border-radius: 16px; background: var(--primary); color: #fff; }
+.visit-banner .eyebrow { color: #d3ebd5; }
+.visit-banner h2 { margin: 7px 0 5px; font-size: 1.8rem; }
+.visit-banner p { margin-bottom: 19px; color: #e2efe2; }
+.visit-banner .button { min-height: 40px; }
+.visit-icon { display: grid; width: 112px; height: 112px; place-items: center; border: 1px solid rgba(255,255,255,.25); border-radius: 50%; background: rgba(255,255,255,.1); }
+.visit-icon .icon { font-size: 58px; }
+
+/* Catalogue and content pages */
+.content-page { width: min(1200px, calc(100% - 48px)); min-height: 55vh; margin: 0 auto; padding: 44px 0 72px; }
+.page-intro { margin-bottom: 31px; }
+.page-intro .eyebrow { margin-bottom: 7px; }
+.page-intro h1 { margin: 0 0 9px; font-size: clamp(2rem, 3vw, 2.55rem); }
+.page-intro p { max-width: 720px; margin: 0; color: var(--muted); font-size: .96rem; line-height: 1.7; }
+.catalogue-toolbar { display: flex; min-height: 72px; flex-wrap: wrap; align-items: end; gap: 13px; margin-bottom: 24px; padding: 14px; border: 1px solid #e9eee8; border-radius: 11px; background: #fafcfa; }
+.filter-field { display: flex; min-width: 190px; flex-direction: column; gap: 5px; color: #576157; font-size: .72rem; font-weight: 700; }
+.filter-field input, .filter-field select { min-width: 200px; height: 40px; padding: 0 11px; border: 1px solid #dce4dc; border-radius: 7px; background: #fff; color: #202820; font-size: .84rem; }
+.filter-field input { min-width: 260px; }
+.result-count { margin-left: auto; padding-bottom: 10px; color: var(--muted); font-size: .82rem; }
+.empty-state { display: flex; min-height: 260px; flex-direction: column; align-items: center; justify-content: center; padding: 30px; border: 1px dashed #d5ded4; border-radius: var(--radius); color: var(--muted); text-align: center; }
+.empty-state > .icon { margin-bottom: 12px; color: #8a9b8a; font-size: 42px; }
+.empty-state h1, .empty-state h3 { margin-bottom: 5px; color: #252e25; }
+.empty-state p { margin-bottom: 15px; }
+.back-link { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 25px; color: #556255; font-size: .86rem; font-weight: 600; }
+.back-link:hover { color: var(--primary); }
+.back-link .icon { font-size: 19px; }
+.detail-layout { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(34px, 6vw, 78px); align-items: start; }
+.detail-photo { position: relative; min-height: 450px; overflow: hidden; border-radius: 14px; background: #f1f4ef; }
+.detail-photo img { width: 100%; height: 100%; min-height: 450px; object-fit: cover; }
+.detail-photo .pill { position: absolute; bottom: 15px; left: 14px; }
+.detail-copy { padding-top: 4px; }
+.detail-copy .product-brand { font-size: .86rem; }
+.detail-copy h1 { margin: 9px 0 12px; font-size: clamp(1.9rem, 3vw, 2.5rem); }
+.detail-copy > .stock-label { font-size: .84rem; }
+.detail-prices { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 22px 0 2px; }
+.detail-prices strong { color: var(--primary); font-family: "Red Hat Text", sans-serif; font-size: 2rem; }
+.detail-prices del { color: #788078; font-size: 1.05rem; }
+.tax-note { color: #737d73; font-size: .76rem; }
+.detail-divider { height: 1px; margin: 23px 0; background: #e6ebe5; }
+.detail-copy h2 { margin-bottom: 8px; font-size: 1.17rem; }
+.detail-copy > p { margin-bottom: 22px; color: #5d675d; line-height: 1.75; }
+.product-facts { margin: 0; border-top: 1px solid #e6ebe5; }
+.product-facts > div { display: flex; justify-content: space-between; gap: 20px; padding: 10px 0; border-bottom: 1px solid #e6ebe5; }
+.product-facts dt { color: #667166; font-size: .85rem; }
+.product-facts dd { margin: 0; font-size: .86rem; font-weight: 600; text-align: right; }
+.store-availability { display: flex; gap: 13px; margin-top: 22px; padding: 15px; border-radius: 9px; background: #f0f6f0; color: var(--primary); }
+.store-availability > .icon { font-size: 23px; }
+.store-availability strong { font-size: .85rem; }
+.store-availability p { margin: 4px 0 0; color: #576557; font-size: .8rem; }
+.store-availability a { color: var(--primary); font-weight: 700; text-decoration: underline; }
+.related-products { width: 100%; margin-top: 64px; }
+.new-arrivals-page .product-grid { margin-top: 20px; }
+.offers-list { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.offer-row { display: grid; grid-template-columns: 128px 1fr 180px; align-items: center; gap: 22px; min-height: 154px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.offer-photo { width: 128px; height: 120px; border-radius: 9px; }
+.offer-photo > .image-fallback { width: 100%; height: 100%; }
+.offer-details .product-name { margin-bottom: 8px; font-size: 1.06rem; }
+.offer-price { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.offer-price .pill { margin-bottom: 4px; }
+.about-intro { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(36px, 6vw, 72px); margin-bottom: 60px; }
+.about-intro h1 { max-width: 560px; margin: 12px 0 17px; }
+.about-intro p { max-width: 600px; color: #5d685d; line-height: 1.78; }
+.about-intro .button { margin-top: 6px; }
+.about-intro > img { width: 100%; height: 365px; border-radius: 14px; object-fit: cover; }
+.contact-section .section-title { align-items: start; }
+.contact-layout { display: grid; grid-template-columns: .9fr 1.1fr; gap: 23px; }
+.contact-card { padding: 26px; border: 1px solid #e5ebe4; border-radius: 12px; }
+.contact-item { display: flex; align-items: center; gap: 13px; margin-bottom: 19px; }
+.contact-icon { display: grid; width: 41px; height: 41px; flex: 0 0 auto; place-items: center; border-radius: 10px; background: #edf5ed; color: var(--primary); }
+.contact-item small { display: block; margin-bottom: 3px; color: #697469; font-size: .75rem; }
+.contact-item strong { font-size: .88rem; }
+.contact-item a:hover { color: var(--primary); }
+.hours-block { margin: 25px 0 18px; padding-top: 21px; border-top: 1px solid var(--line); }
+.hours-block h3 { margin-bottom: 12px; font-size: 1.02rem; }
+.hours-row { display: flex; justify-content: space-between; gap: 15px; padding: 7px 0; color: #596459; font-size: .82rem; }
+.hours-row strong { color: #263026; font-weight: 600; text-align: right; }
+.map-link { padding-top: 5px; }
+.map-frame { position: relative; min-height: 450px; overflow: hidden; border-radius: 12px; background: #e9eee8; }
+.map-frame iframe { width: 100%; height: 100%; min-height: 450px; border: 0; }
+.map-caption { position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 7px; padding: 11px 15px; border-radius: 8px; background: #fff; box-shadow: var(--shadow); color: var(--primary); font-size: .84rem; font-weight: 700; }
+.map-caption .icon { font-size: 18px; }
+.demo-notice { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 0; padding: 14px 20px; background: #f6f8f6; color: #667066; font-size: .75rem; text-align: center; }
+.demo-notice .icon { color: var(--primary); font-size: 16px; }
+.customer-footer { padding: 39px max(24px, calc((100% - 1200px) / 2)) 0; background: #f4f7f4; }
+.footer-main { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 60px; padding-bottom: 31px; }
+.footer-main p { max-width: 270px; margin: 12px 0 0; color: #6a756a; font-size: .82rem; }
+.footer-main h3 { margin: 1px 0 11px; font-size: .95rem; }
+.footer-main > div:nth-child(n+2) { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; color: #556155; font-size: .82rem; }
+.footer-main > div:nth-child(n+2) p { margin: 0; }
+.footer-main a:hover { color: var(--primary); }
+.footer-bottom { display: flex; justify-content: space-between; gap: 20px; padding: 16px 0; border-top: 1px solid #e2e8e1; color: #758075; font-size: .72rem; }
+
+/* Admin layout and forms */
+.admin-shell { display: flex; min-height: 100vh; background: #f4f7f4; }
+.admin-sidebar { position: sticky; top: 0; display: flex; width: 254px; height: 100vh; flex: 0 0 254px; flex-direction: column; padding: 25px 16px 18px; border-right: 1px solid #e7ece6; background: #fff; }
+.admin-brand { padding: 0 9px 22px; }
+.admin-tag { display: block; margin: 13px 0 0 45px; color: #768076; font-size: .64rem; font-weight: 700; letter-spacing: .12em; }
+.protected-label { display: flex; align-items: center; gap: 7px; margin: 0 8px 19px; padding: 9px 10px; border-radius: 7px; background: #f0f6f0; color: #426448; font-size: .72rem; font-weight: 600; }
+.protected-label .icon { font-size: 16px; }
+.admin-sidebar nav { display: flex; flex-direction: column; gap: 5px; }
+.admin-sidebar nav a, .admin-sidebar-bottom > a, .admin-sidebar-bottom > button { display: flex; min-height: 43px; align-items: center; gap: 12px; padding: 0 11px; border: 0; border-radius: 8px; background: transparent; color: #596459; font-size: .85rem; font-weight: 600; text-align: left; }
+.admin-sidebar nav a .icon, .admin-sidebar-bottom .icon { font-size: 20px; }
+.admin-sidebar nav a:hover, .admin-sidebar-bottom > a:hover, .admin-sidebar-bottom > button:hover { background: #f4f7f4; color: var(--primary); }
+.admin-sidebar nav a.active { background: #e8f2e8; color: var(--primary); }
+.admin-sidebar-bottom { display: flex; flex-direction: column; gap: 5px; margin-top: auto; padding-top: 15px; border-top: 1px solid #edf0ec; }
+.admin-sidebar-bottom > button { width: 100%; cursor: pointer; }
+.admin-main { min-width: 0; flex: 1; }
+.admin-content { width: min(1200px, 100%); margin: 0 auto; padding: 36px 36px 55px; }
+.admin-page-title { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 25px; }
+.admin-page-title h1 { margin: 0 0 5px; font-size: 1.85rem; }
+.admin-page-title p { margin: 0; color: var(--muted); font-size: .88rem; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 23px; }
+.stat-card { display: grid; grid-template-columns: 45px 1fr; align-items: center; gap: 1px 12px; padding: 18px; border: 1px solid #e7ece6; border-radius: 11px; background: #fff; }
+.stat-icon { display: grid; width: 42px; height: 42px; grid-row: span 3; place-items: center; border-radius: 10px; background: #eaf4ea; color: var(--primary); }
+.stat-icon .icon { font-size: 21px; }
+.stat-icon.stat-warning { background: #fff4dc; color: #916b12; }
+.stat-card > span:nth-child(2) { color: #657065; font-size: .75rem; }
+.stat-card > strong { font-family: "Red Hat Text", sans-serif; font-size: 1.55rem; line-height: 1.25; }
+.stat-card > small { color: #788278; font-size: .7rem; }
+.dashboard-grid { display: grid; grid-template-columns: 1.08fr .92fr; align-items: start; gap: 20px; }
+.admin-panel { padding: 22px; border: 1px solid #e4eae3; border-radius: 11px; background: #fff; box-shadow: 0 1px 4px rgba(20, 40, 20, .025); }
+.panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 17px; }
+.panel-heading h2 { display: flex; align-items: center; gap: 7px; margin: 0 0 4px; font-size: 1.14rem; }
+.panel-heading h2 .icon { color: var(--primary); font-size: 20px; }
+.panel-heading p { margin: 0; color: #737d73; font-size: .78rem; }
+.panel-heading .text-link { font-size: .78rem; }
+.dashboard-offers { display: flex; flex-direction: column; }
+.dashboard-offer { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid #edf0ec; }
+.dashboard-offer img { width: 48px; height: 48px; border-radius: 7px; object-fit: cover; background: #f2f4f1; }
+.dashboard-offer > div { display: flex; min-width: 0; flex-direction: column; }
+.dashboard-offer strong { overflow: hidden; font-size: .79rem; text-overflow: ellipsis; white-space: nowrap; }
+.dashboard-offer small { color: #778177; font-size: .7rem; }
+.dashboard-offer > span { display: flex; flex-direction: column; align-items: flex-end; font-size: .78rem; }
+.dashboard-offer del { color: #858b85; font-size: .68rem; }
+.dashboard-offer b { color: var(--primary); }
+.form-stack { display: flex; flex-direction: column; gap: 13px; }
+.form-stack label, .form-grid label, .settings-form > label, .promotion-form > label, .category-form label, .banner-form label { display: flex; flex-direction: column; gap: 6px; color: #424d42; font-size: .79rem; font-weight: 700; }
+input:not([type="checkbox"]):not([type="file"]), select, textarea { width: 100%; min-height: 41px; padding: 9px 11px; border: 1px solid #dbe3da; border-radius: 7px; outline: 0; background: #fff; color: #222b22; font-size: .85rem; font-weight: 400; }
+textarea { min-height: 70px; resize: vertical; }
+input::placeholder, textarea::placeholder { color: #919991; }
+input:focus, select:focus, textarea:focus { border-color: #7fa984; box-shadow: 0 0 0 3px rgba(0, 101, 44, .07); }
+.status-message { margin: 8px 0; padding: 10px 12px; border: 1px solid #b9d8bd; border-radius: 7px; background: #f0f8f0; color: #245c2f; font-size: .83rem; }
+.status-error { border-color: #e7bdb7; background: #fff4f2; color: #8b2720; }
+.admin-demo-note { display: flex; align-items: flex-start; gap: 8px; margin: 18px 0 0; color: #737e73; font-size: .75rem; }
+.admin-demo-note .icon { color: #708671; font-size: 17px; }
+.admin-mobile-header, .admin-mobile-nav { display: none; }
+.admin-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 11px; margin-bottom: 16px; }
+.admin-toolbar select { width: auto; min-width: 165px; }
+.search-control { display: flex; width: min(330px, 100%); height: 41px; align-items: center; gap: 8px; padding-left: 11px; border: 1px solid #dbe3da; border-radius: 7px; background: #fff; color: #788278; }
+.search-control .icon { font-size: 18px; }
+.search-control input:not([type="checkbox"]):not([type="file"]) { min-height: 39px; padding-left: 0; border: 0; box-shadow: none; }
+.admin-toolbar .result-count { padding-bottom: 9px; }
+.admin-table-wrap { overflow-x: auto; border: 1px solid #e4eae3; border-radius: 10px; background: #fff; }
+.admin-table { width: 100%; border-collapse: collapse; text-align: left; }
+.admin-table th { padding: 13px 15px; border-bottom: 1px solid #e7ece6; background: #f8faf8; color: #667166; font-size: .72rem; font-weight: 700; white-space: nowrap; }
+.admin-table td { padding: 12px 15px; border-bottom: 1px solid #edf0ec; color: #384238; font-size: .8rem; white-space: nowrap; }
+.admin-table tr:last-child td { border-bottom: 0; }
+.table-product { display: flex; min-width: 220px; align-items: center; gap: 11px; white-space: normal; }
+.table-product img { width: 48px; height: 48px; flex: 0 0 auto; border-radius: 7px; background: #f0f3ef; object-fit: cover; }
+.table-product div { display: flex; flex-direction: column; }
+.table-product strong { font-size: .79rem; }
+.table-product small { margin-top: 3px; color: #737d73; font-size: .7rem; }
+.table-actions { display: flex; align-items: center; gap: 6px; }
+.table-empty { padding: 30px; color: var(--muted); text-align: center; }
+
+/* Login, add/edit product, categories, offers and store settings */
+.login-page { display: flex; min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 28px 20px; background: #f4f7f4; }
+.login-page > .back-link { position: absolute; top: 25px; left: 30px; }
+.login-card { width: min(440px, 100%); padding: 34px; border: 1px solid #e2e9e1; border-radius: 14px; background: #fff; box-shadow: 0 12px 44px rgba(31, 56, 32, .08); }
+.login-mark { display: grid; width: 48px; height: 48px; margin-bottom: 22px; place-items: center; border-radius: 12px; background: #e9f4e9; color: var(--primary); }
+.login-mark .icon { font-size: 24px; }
+.login-card h1 { margin: 5px 0 6px; font-size: 1.9rem; }
+.login-card > p { margin-bottom: 18px; color: #667066; font-size: .88rem; }
+.demo-credentials { display: flex; flex-direction: column; gap: 4px; margin: 19px 0; padding: 13px; border: 1px solid #d9e8d9; border-radius: 8px; background: #f3f8f3; color: #465446; font-size: .8rem; }
+.demo-credentials strong { margin-bottom: 2px; color: var(--primary); }
+.demo-credentials b { color: #222b22; }
+.demo-credentials small { margin-top: 5px; color: #6d786d; font-size: .7rem; line-height: 1.5; }
+.editor-page { max-width: 880px; margin: 0 auto; }
+.editor-page .admin-page-title { margin-bottom: 19px; }
+.editor-form { display: flex; flex-direction: column; gap: 22px; }
+.photo-upload { display: flex; align-items: center; gap: 18px; padding-bottom: 21px; border-bottom: 1px solid #edf0ec; }
+.photo-upload h2 { margin: 0 0 4px; font-size: 1.06rem; }
+.photo-upload p { margin-bottom: 11px; color: #6c776c; font-size: .78rem; }
+.upload-preview { display: grid; width: 120px; height: 120px; flex: 0 0 auto; place-items: center; overflow: hidden; border: 1px dashed #c9d5c8; border-radius: 10px; background: #f7f9f6; color: #839083; }
+.upload-preview .icon { font-size: 36px; }
+.upload-preview img { width: 100%; height: 100%; object-fit: cover; }
+.upload-button { position: relative; cursor: pointer; }
+.upload-button input[type="file"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+.field-error { display: block; margin-top: 7px; color: #a32424; font-size: .75rem; }
+.form-grid, .promotion-form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field-wide { grid-column: 1 / -1; }
+.input-prefix { position: relative; }
+.input-prefix > span { position: absolute; top: 50%; left: 11px; z-index: 1; color: #657065; transform: translateY(-50%); }
+.input-prefix input:not([type="checkbox"]):not([type="file"]) { padding-left: 27px; }
+.checkbox-field { display: flex !important; flex-direction: row !important; align-items: flex-start; gap: 10px !important; padding: 13px; border: 1px solid #e4eae3; border-radius: 8px; background: #fbfcfb; }
+.checkbox-field input { width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--primary); }
+.checkbox-field span { display: flex; flex-direction: column; gap: 3px; }
+.checkbox-field strong { color: #344034; }
+.checkbox-field small { color: #738073; font-weight: 400; }
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 9px; padding-top: 15px; border-top: 1px solid #edf0ec; }
+.form-actions .status-message { margin: 0 auto 0 0; }
+.category-create { margin-bottom: 19px; }
+.category-create > h2 { margin: 0 0 3px; font-size: 1.12rem; }
+.category-create > p { margin-bottom: 17px; color: #737d73; font-size: .78rem; }
+.category-form { display: grid; grid-template-columns: 1fr 1.2fr auto; align-items: end; gap: 12px; }
+.category-form .button { white-space: nowrap; }
+.category-list { padding: 21px 22px; }
+.category-row { display: grid; grid-template-columns: 1fr 140px auto; align-items: center; gap: 12px; min-height: 72px; padding: 11px 0; border-top: 1px solid #edf0ec; }
+.category-row-name { display: flex; align-items: center; gap: 12px; }
+.category-row-name .category-icon { width: 40px; height: 40px; }
+.category-row-name > div { display: flex; flex-direction: column; }
+.category-row-name strong { font-size: .84rem; }
+.category-row-name small { color: #788278; font-size: .72rem; }
+.category-count { color: #657065; font-size: .77rem; }
+.category-edit-fields { display: grid; grid-column: 1 / -1; grid-template-columns: 1fr 1fr auto auto; gap: 8px; }
+.announcement-admin, .promotion-create { margin-bottom: 18px; }
+.banner-form { display: flex; align-items: end; gap: 12px; }
+.banner-form label { flex: 1; }
+.banner-form .button { flex: 0 0 auto; }
+.promotion-form { grid-template-columns: repeat(2, 1fr); }
+.promotion-list { padding-bottom: 8px; }
+.promotion-row { display: grid; grid-template-columns: 55px 1fr 145px auto; align-items: center; gap: 13px; min-height: 79px; padding: 11px 0; border-top: 1px solid #edf0ec; }
+.promotion-row > img { width: 54px; height: 54px; border-radius: 7px; background: #f1f4ef; object-fit: cover; }
+.promotion-product { display: flex; min-width: 0; flex-direction: column; }
+.promotion-product strong { overflow: hidden; font-size: .82rem; text-overflow: ellipsis; white-space: nowrap; }
+.promotion-product small { color: #737d73; font-size: .7rem; }
+.promotion-prices { display: flex; flex-direction: column; align-items: flex-start; font-size: .78rem; }
+.promotion-prices span { color: var(--primary); font-weight: 700; }
+.promotion-prices del, .promotion-prices small { color: #788178; font-size: .68rem; }
+.settings-form { display: flex; max-width: 780px; flex-direction: column; gap: 17px; }
+.settings-form > .panel-heading { width: 100%; padding-bottom: 5px; border-bottom: 1px solid #edf0ec; }
+.settings-hours { padding: 14px 15px; border: 1px solid #e7ece6; border-radius: 9px; background: #fafcfa; }
+.settings-hours h3 { margin: 0 0 11px; font-size: 1rem; }
+.demo-inline { display: inline-block; margin-left: 8px; padding: 3px 7px; border-radius: 20px; background: #fff2d6; color: #79590e; font-family: "Instrument Sans", sans-serif; font-size: .63rem; font-weight: 700; vertical-align: 2px; }
+.settings-hours label { display: grid; grid-template-columns: 165px 1fr; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid #edf0ec; color: #526052; font-size: .81rem; }
+.admin-demo-note .icon { flex: 0 0 auto; }
+
+@media (max-width: 980px) {
+  .store-strip { gap: 16px; }
+  .strip-hours { display: none !important; }
+  .home-hero { gap: 35px; }
+  .category-grid { grid-template-columns: repeat(3, 1fr); }
+  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .admin-sidebar { width: 225px; flex-basis: 225px; }
+  .admin-content { padding: 29px 24px 45px; }
+  .admin-table { min-width: 760px; }
+}
+
+@media (max-width: 700px) {
+  h1 { font-size: 1.9rem; }
+  .store-strip { min-height: 34px; justify-content: space-between; gap: 8px; padding: 5px 14px; font-size: .69rem; }
+  .store-strip > span:first-child { overflow: hidden; max-width: 58%; text-overflow: ellipsis; }
+  .store-strip .family-link { display: none; }
+  .customer-header-inner { width: calc(100% - 28px); min-height: 66px; flex-wrap: wrap; gap: 10px; padding: 11px 0; }
+  .brand { min-width: 0; gap: 8px; }
+  .brand-mark { width: 36px; height: 36px; font-size: 21px; }
+  .brand-copy strong { font-size: .9rem; }
+  .brand-copy small { font-size: .52rem; }
+  .search-form { order: 3; width: 100%; height: 40px; }
+  .mobile-menu-toggle { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid #e2e9e1; border-radius: 8px; background: #fff; color: var(--primary); }
+  .customer-nav { display: none; min-height: 0; flex-direction: column; gap: 0; border-top: 1px solid #e9eee8; padding: 4px 14px 10px; }
+  .customer-nav.nav-open { display: flex; }
+  .customer-nav a { min-height: 43px; border-bottom: 1px solid #f0f2ef; }
+  .customer-nav a.active::after { top: 11px; right: auto; bottom: 11px; left: -9px; width: 3px; height: auto; border-radius: 0 4px 4px 0; }
+  .announcement { align-items: flex-start; justify-content: flex-start; gap: 8px; padding: 10px 14px; font-size: .74rem; line-height: 1.45; }
+  .announcement > .icon { margin-top: 1px; }
+  .announcement a { display: none; }
+  .home-page { padding-bottom: 38px; }
+  .home-hero { display: flex; width: calc(100% - 28px); flex-direction: column-reverse; gap: 19px; margin-top: 12px; padding: 9px 0 28px; }
+  .hero-image { width: 100%; height: 230px; border-radius: 12px; }
+  .hero-copy { max-width: none; }
+  .hero-copy h1 { margin: 9px 0 10px; font-size: 2rem; line-height: 1.19; }
+  .hero-copy > p { margin-bottom: 17px; font-size: .88rem; line-height: 1.58; }
+  .hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hero-actions .button { min-height: 42px; padding: 9px 10px; font-size: .79rem; }
+  .hero-meta { gap: 13px; margin-top: 15px; font-size: .7rem; }
+  .content-section { width: calc(100% - 28px); margin-bottom: 38px; }
+  .category-section { padding-top: 4px; }
+  .section-title { align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+  .section-title h2 { font-size: 1.32rem; }
+  .section-title p { font-size: .79rem; line-height: 1.45; }
+  .section-title > .text-link { padding-top: 5px; font-size: .75rem; }
+  .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .category-tile { min-height: 76px; gap: 9px; padding: 10px; }
+  .category-icon { width: 36px; height: 36px; border-radius: 9px; }
+  .category-icon .icon { font-size: 19px; }
+  .category-tile strong { padding-right: 9px; font-size: .75rem; }
+  .category-arrow { right: 7px; font-size: 14px; }
+  .product-grid, .product-grid-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .product-photo { aspect-ratio: 1 / .87; }
+  .product-card-copy { min-height: 132px; padding: 10px; }
+  .product-card .product-brand { font-size: .64rem; }
+  .product-name { margin-bottom: 7px; font-size: .83rem; line-height: 1.32; }
+  .product-price-row strong { font-size: .94rem; }
+  .product-price-row del { font-size: .71rem; }
+  .stock-label { gap: 4px; font-size: .67rem; }
+  .pill { min-height: 21px; padding: 4px 7px; font-size: .62rem; }
+  .product-photo .pill { top: 7px; left: 7px; }
+  .product-photo .pill + .pill { top: 33px; }
+  .offers-section { padding-top: 16px; }
+  .visit-banner { width: calc(100% - 28px); min-height: 195px; padding: 25px 22px; border-radius: 12px; }
+  .visit-banner h2 { font-size: 1.4rem; }
+  .visit-banner p { font-size: .82rem; }
+  .visit-icon { width: 72px; height: 72px; }
+  .visit-icon .icon { font-size: 39px; }
+  .content-page { width: calc(100% - 28px); padding: 30px 0 44px; }
+  .page-intro { margin-bottom: 22px; }
+  .page-intro h1 { font-size: 1.88rem; }
+  .page-intro p { font-size: .84rem; }
+  .catalogue-toolbar { align-items: stretch; gap: 9px; padding: 11px; }
+  .filter-field { min-width: 0; flex: 1 1 100%; }
+  .filter-field input, .filter-field select { min-width: 0; width: 100%; }
+  .catalogue-toolbar .button { align-self: flex-start; }
+  .result-count { align-self: center; margin-left: auto; padding: 0; }
+  .detail-layout { grid-template-columns: 1fr; gap: 22px; }
+  .detail-photo { min-height: 300px; max-height: 420px; }
+  .detail-photo img { min-height: 300px; }
+  .detail-copy h1 { font-size: 1.85rem; }
+  .detail-prices strong { font-size: 1.7rem; }
+  .related-products { margin-top: 42px; }
+  .offer-row { grid-template-columns: 87px 1fr auto; gap: 11px; min-height: 114px; padding: 12px 0; }
+  .offer-photo { width: 87px; height: 88px; }
+  .promotion-row > .image-fallback { width: 42px; height: 42px; }
+  .offer-details .product-brand { font-size: .63rem; }
+  .offer-details .product-name { font-size: .82rem; }
+  .offer-price { grid-column: 2 / -1; flex-direction: row; align-items: center; justify-content: flex-end; gap: 8px; }
+  .offer-price .pill { margin: 0 auto 0 0; }
+  .offer-price strong { font-size: .92rem; }
+  .about-intro { grid-template-columns: 1fr; gap: 21px; margin-bottom: 37px; }
+  .about-intro > img { height: 245px; grid-row: 1; }
+  .about-intro h1 { font-size: 1.9rem; }
+  .about-intro p { font-size: .86rem; }
+  .contact-layout { grid-template-columns: 1fr; gap: 15px; }
+  .contact-card { padding: 18px; }
+  .map-frame, .map-frame iframe { min-height: 300px; }
+  .hours-row { font-size: .77rem; }
+  .demo-notice { align-items: flex-start; font-size: .69rem; line-height: 1.45; }
+  .customer-footer { padding: 29px 16px 0; }
+  .footer-main { grid-template-columns: 1fr 1fr; gap: 23px 15px; padding-bottom: 22px; }
+  .footer-main > div:first-child { grid-column: 1 / -1; }
+  .footer-bottom { flex-direction: column; gap: 5px; font-size: .68rem; }
+}
+
+@media (max-width: 900px) {
+  .admin-shell { display: block; }
+  .admin-sidebar { display: none; }
+  .admin-mobile-header { display: flex; min-height: 61px; align-items: center; justify-content: space-between; padding: 8px 19px; border-bottom: 1px solid #e5ebe4; background: #fff; }
+  .admin-mobile-header > button { display: inline-flex; align-items: center; gap: 6px; padding: 8px; border: 0; background: transparent; color: #596459; font-size: .78rem; }
+  .admin-mobile-nav { display: flex; overflow-x: auto; gap: 5px; padding: 8px 12px; border-bottom: 1px solid #e4eae3; background: #fff; scrollbar-width: thin; }
+  .admin-mobile-nav a { display: flex; min-width: 76px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 8px; border-radius: 7px; color: #657065; font-size: .67rem; font-weight: 600; white-space: nowrap; }
+  .admin-mobile-nav a .icon { font-size: 19px; }
+  .admin-mobile-nav a.active { background: #e8f2e8; color: var(--primary); }
+  .admin-content { padding: 26px 20px 42px; }
+}
+
+@media (max-width: 600px) {
+  .admin-content { padding: 21px 13px 35px; }
+  .admin-page-title { align-items: flex-start; gap: 10px; margin-bottom: 18px; }
+  .admin-page-title h1 { font-size: 1.5rem; }
+  .admin-page-title p { font-size: .78rem; }
+  .admin-page-title > .button { min-height: 38px; padding: 8px 10px; font-size: .75rem; }
+  .admin-page-title > .button .icon { font-size: 16px; }
+  .stats-grid { gap: 9px; }
+  .stat-card { grid-template-columns: 35px 1fr; gap: 1px 8px; padding: 12px 10px; }
+  .stat-icon { width: 34px; height: 34px; border-radius: 8px; }
+  .stat-icon .icon { font-size: 18px; }
+  .stat-card > span:nth-child(2) { font-size: .67rem; }
+  .stat-card > strong { font-size: 1.25rem; }
+  .stat-card > small { font-size: .62rem; }
+  .dashboard-grid { gap: 12px; }
+  .admin-panel { padding: 16px 13px; }
+  .panel-heading { align-items: flex-start; gap: 8px; }
+  .panel-heading h2 { font-size: 1rem; }
+  .panel-heading p { font-size: .7rem; }
+  .panel-heading .text-link { font-size: .69rem; }
+  .dashboard-offer { grid-template-columns: 40px 1fr auto; gap: 8px; }
+  .dashboard-offer img { width: 40px; height: 40px; }
+  .dashboard-offer > .image-fallback { width: 40px; height: 40px; }
+  .dashboard-offer strong { font-size: .72rem; }
+  .dashboard-offer small { font-size: .64rem; }
+  .dashboard-offer > span { font-size: .7rem; }
+  .admin-toolbar { align-items: stretch; gap: 8px; }
+  .search-control { width: 100%; }
+  .admin-toolbar select { min-width: 0; flex: 1 1 45%; font-size: .77rem; }
+  .admin-toolbar .result-count { align-self: center; }
+  .admin-table-wrap { overflow: visible; border: 0; background: transparent; }
+  .admin-table { display: block; min-width: 0; }
+  .admin-table thead { display: none; }
+  .admin-table tbody { display: grid; gap: 9px; }
+  .admin-table tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 12px; border: 1px solid #e4eae3; border-radius: 9px; background: #fff; }
+  .admin-table td { display: block; padding: 2px 0; border: 0; font-size: .74rem; white-space: normal; }
+  .admin-table td:first-child { grid-column: 1 / -1; }
+  .admin-table td:nth-child(2) { grid-column: 1; color: #667166; }
+  .admin-table td:nth-child(3) { grid-column: 2; grid-row: 2; text-align: right; }
+  .admin-table td:nth-child(4) { grid-column: 1; }
+  .admin-table td:nth-child(5) { grid-column: 2; grid-row: 4; }
+  .table-product { min-width: 0; }
+  .table-product img { width: 43px; height: 43px; }
+  .table-product > .image-fallback { width: 43px; height: 43px; }
+  .table-actions { gap: 5px; }
+  .table-actions .button { min-height: 30px; padding: 6px 8px; font-size: .68rem; }
+  .table-empty { padding: 22px; border-radius: 8px; background: #fff; }
+  .login-page { justify-content: flex-start; padding-top: 82px; }
+  .login-page > .back-link { top: 19px; left: 17px; }
+  .login-card { padding: 25px 20px; }
+  .form-grid, .promotion-form { grid-template-columns: 1fr; gap: 12px; }
+  .field-wide { grid-column: auto; }
+  .photo-upload { align-items: flex-start; gap: 12px; }
+  .upload-preview { width: 78px; height: 78px; }
+  .photo-upload h2 { font-size: .95rem; }
+  .photo-upload p { font-size: .71rem; }
+  .upload-button { min-height: 38px; padding: 8px 10px; font-size: .73rem; }
+  .editor-form { gap: 17px; }
+  .form-actions { justify-content: stretch; }
+  .form-actions > .button { flex: 1; }
+  .category-form { grid-template-columns: 1fr; }
+  .category-form .button { width: 100%; }
+  .category-row { grid-template-columns: 1fr auto; gap: 8px; }
+  .category-row-name { grid-column: 1 / -1; }
+  .category-count { grid-column: 1; padding-left: 52px; }
+  .category-row > .table-actions { grid-column: 2; grid-row: 2; }
+  .category-edit-fields { grid-template-columns: 1fr 1fr; }
+  .category-edit-fields .button { min-height: 34px; }
+  .banner-form { align-items: stretch; flex-direction: column; }
+  .promotion-row { grid-template-columns: 44px 1fr auto; gap: 7px; }
+  .promotion-row > img { width: 42px; height: 42px; }
+  .promotion-product strong { font-size: .74rem; }
+  .promotion-product small { font-size: .63rem; }
+  .promotion-prices { grid-column: 2; flex-direction: row; align-items: baseline; gap: 7px; }
+  .promotion-prices small { display: none; }
+  .promotion-row > .table-actions { grid-column: 2 / -1; justify-self: end; }
+  .settings-hours { padding: 11px; }
+  .settings-hours label { grid-template-columns: 1fr; gap: 5px; }
+  .admin-demo-note { font-size: .69rem; }
+}
+
