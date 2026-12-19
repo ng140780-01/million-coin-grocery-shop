@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520">
+  <rect width="640" height="520" fill="#f1f5f4"/><circle cx="320" cy="270" r="205" fill="#e1edeb"/>
+  <path d="M179 132h282v286H179z" fill="#4d8390" stroke="#34616d" stroke-width="9"/>
+  <path d="M196 151h248v57H196z" fill="#e8d789"/><g fill="#f5eee0" stroke="#d8c6a9" stroke-width="5">
+    <path d="M229 282q0-51 43-51t43 51q-43 50-86 0z"/><path d="M326 282q0-51 43-51t43 51q-43 50-86 0z"/><path d="M278 354q0-51 43-51t43 51q-43 50-86 0z"/>
+  </g>
+  <text x="320" y="188" fill="#314b48" font-family="sans-serif" font-size="19" font-weight="700" text-anchor="middle">DUMPLINGS</text>
+  <text x="320" y="395" fill="#fff" font-family="sans-serif" font-size="19" font-weight="700" text-anchor="middle">PORK &amp; CHIVE</text>
+</svg>

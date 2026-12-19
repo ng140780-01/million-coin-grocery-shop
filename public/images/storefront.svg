@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600">
+  <rect width="900" height="600" fill="#e7eee4"/>
+  <rect y="430" width="900" height="170" fill="#cbb89a"/>
+  <rect x="92" y="164" width="716" height="275" rx="5" fill="#f8f6ee" stroke="#ddd7c8" stroke-width="8"/>
+  <rect x="123" y="204" width="654" height="56" rx="4" fill="#00652c"/>
+  <text x="450" y="244" fill="#fff" font-family="sans-serif" font-size="31" font-weight="700" letter-spacing="3" text-anchor="middle">MILLION COIN</text>
+  <path d="M107 163h686l-31 81H138z" fill="#d5aa52"/>
+  <path d="M144 244v-72m75 72v-72m75 72v-72m75 72v-72m75 72v-72m75 72v-72m75 72v-72m75 72v-72" stroke="#f4e3b2" stroke-width="9"/>
+  <rect x="130" y="279" width="257" height="139" fill="#a9c5cc" stroke="#fff" stroke-width="12"/>
+  <rect x="512" y="279" width="263" height="139" fill="#a9c5cc" stroke="#fff" stroke-width="12"/>
+  <path d="M258 279v139m-128-69h257m251-70v139m-131-69h263" stroke="#fff" stroke-width="8"/>
+  <rect x="408" y="283" width="84" height="156" fill="#77573d"/>
+  <circle cx="477" cy="361" r="5" fill="#f3d37e"/>
+  <rect x="60" y="421" width="780" height="21" fill="#4b453a"/>
+  <g fill="#719052"><path d="M72 449h150l-20 62H91z"/><path d="M680 449h150l-23 62H701z"/></g>
+  <g fill="#b8d07d"><circle cx="108" cy="448" r="22"/><circle cx="155" cy="446" r="25"/><circle cx="199" cy="451" r="20"/><circle cx="722" cy="448" r="22"/><circle cx="768" cy="447" r="24"/><circle cx="810" cy="451" r="19"/></g>
+</svg>

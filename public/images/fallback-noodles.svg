@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520">
+  <rect width="640" height="520" fill="#f2f4ee"/><circle cx="320" cy="270" r="205" fill="#e5ece0"/>
+  <path d="M184 111h272l37 319H147z" fill="#c84031" stroke="#923126" stroke-width="9"/>
+  <path d="M177 150h286l10 65H169z" fill="#f0ce69"/><circle cx="319" cy="285" r="77" fill="#f4e5ac"/>
+  <path d="M256 284c27-46 93-47 124 0m-116 20c24 37 81 39 108 1m-83-70c26 17 51 18 76 1" fill="none" stroke="#c74a22" stroke-width="13" stroke-linecap="round"/>
+  <text x="320" y="185" fill="#3c241c" font-family="sans-serif" font-size="26" font-weight="700" text-anchor="middle">SPICY</text>
+  <text x="320" y="393" fill="#fff4dd" font-family="sans-serif" font-size="28" font-weight="700" text-anchor="middle">RAMYUN</text>
+</svg>

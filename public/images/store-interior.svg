@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600">
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#f8f6e8"/><stop offset="1" stop-color="#e2eadc"/></linearGradient>
+    <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#c5a77c"/><stop offset="1" stop-color="#8f704f"/></linearGradient>
+  </defs>
+  <rect width="900" height="600" fill="url(#wall)"/>
+  <rect y="451" width="900" height="149" fill="url(#floor)"/>
+  <rect x="44" y="58" width="812" height="358" rx="8" fill="#f3f5e9" stroke="#d3ddcd" stroke-width="8"/>
+  <path d="M56 178h788M56 301h788" stroke="#71573d" stroke-width="13"/>
+  <g stroke="#f6eee0" stroke-width="5">
+    <path d="M111 100h54v73h-54z" fill="#b84032"/><path d="M176 93h52v80h-52z" fill="#e1ae4d"/><path d="M239 105h55v68h-55z" fill="#5f8c56"/><path d="M307 91h50v82h-50z" fill="#c15f31"/><path d="M369 103h58v70h-58z" fill="#7c4c36"/><path d="M440 94h53v79h-53z" fill="#dfc36e"/><path d="M505 103h53v70h-53z" fill="#d2693e"/><path d="M572 89h54v84h-54z" fill="#659659"/><path d="M639 100h53v73h-53z" fill="#c74335"/><path d="M704 93h58v80h-58z" fill="#d8a443"/>
+    <path d="M91 224h59v70H91z" fill="#d99d37"/><path d="M165 218h52v76h-52z" fill="#728b4e"/><path d="M230 229h60v65h-60z" fill="#bd493b"/><path d="M305 218h52v76h-52z" fill="#e2c76a"/><path d="M370 225h60v69h-60z" fill="#627e50"/><path d="M444 214h54v80h-54z" fill="#c3563d"/><path d="M511 228h60v66h-60z" fill="#d6a64b"/><path d="M585 215h53v79h-53z" fill="#716047"/><path d="M651 226h60v68h-60z" fill="#789859"/><path d="M725 218h54v76h-54z" fill="#c34534"/>
+    <path d="M111 344h58v69h-58z" fill="#668b50"/><path d="M182 337h54v76h-54z" fill="#c04738"/><path d="M250 349h58v64h-58z" fill="#e0b84c"/><path d="M321 338h52v75h-52z" fill="#82603f"/><path d="M389 344h58v69h-58z" fill="#cc6942"/><path d="M461 336h54v77h-54z" fill="#7f9a5a"/><path d="M529 346h58v67h-58z" fill="#ca4a3c"/><path d="M600 337h54v76h-54z" fill="#e0b94f"/><path d="M668 345h60v68h-60z" fill="#66824d"/>
+  </g>
+  <g fill="#f6f1df" opacity=".85"><circle cx="138" cy="130" r="13"/><circle cx="202" cy="128" r="12"/><circle cx="266" cy="132" r="14"/><circle cx="333" cy="131" r="12"/><circle cx="398" cy="132" r="13"/><circle cx="466" cy="129" r="12"/><circle cx="533" cy="131" r="13"/><circle cx="599" cy="130" r="12"/><circle cx="665" cy="132" r="13"/><circle cx="733" cy="130" r="12"/></g>
+  <rect x="0" y="430" width="900" height="23" fill="#4a3828"/>
+  <rect x="385" y="466" width="132" height="115" rx="10" fill="#285c36"/>
+  <path d="M420 466v-34h62v34" fill="#e5c986"/>
+  <text x="450" y="521" fill="#fff" font-family="sans-serif" font-size="17" font-weight="700" text-anchor="middle">MILLION</text>
+  <text x="450" y="544" fill="#e4efdf" font-family="sans-serif" font-size="14" font-weight="700" text-anchor="middle">COIN</text>
+</svg>

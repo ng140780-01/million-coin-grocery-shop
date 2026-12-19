@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520">
+  <rect width="640" height="520" fill="#f2f4ee"/><circle cx="320" cy="270" r="205" fill="#e6ece0"/>
+  <path d="M272 93h96v53h-96z" fill="#494137"/><path d="M249 146h142l37 63-18 222H230l-18-222z" fill="#a34027" stroke="#763321" stroke-width="9"/>
+  <rect x="228" y="252" width="184" height="101" rx="5" fill="#eee2c3"/>
+  <text x="320" y="286" fill="#4b3529" font-family="sans-serif" font-size="18" font-weight="700" text-anchor="middle">ASIAN</text>
+  <text x="320" y="314" fill="#81341f" font-family="sans-serif" font-size="20" font-weight="700" text-anchor="middle">SAUCE</text>
+  <text x="320" y="340" fill="#635748" font-family="sans-serif" font-size="13" text-anchor="middle">RICH · SAVOURY</text>
+</svg>

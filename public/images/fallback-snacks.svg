@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520">
+  <rect width="640" height="520" fill="#f5f4ec"/><circle cx="320" cy="270" r="205" fill="#ececdb"/>
+  <path d="M189 115h262v316H189z" fill="#e3c88a" stroke="#bc9b55" stroke-width="9"/>
+  <rect x="189" y="145" width="262" height="58" fill="#43724b"/>
+  <path d="M236 341c8-74 32-119 54-119s44 43 51 119m11 0c8-74 30-119 52-119s43 45 51 119" fill="none" stroke="#ead6ac" stroke-width="18" stroke-linecap="round"/>
+  <path d="M273 223l20-12m71 11 19-11" stroke="#765c39" stroke-width="9" stroke-linecap="round"/>
+  <text x="320" y="185" fill="#fff" font-family="sans-serif" font-size="21" font-weight="700" text-anchor="middle">MATCHA</text>
+  <text x="320" y="393" fill="#604d32" font-family="sans-serif" font-size="26" font-weight="700" text-anchor="middle">POCKY</text>
+</svg>
